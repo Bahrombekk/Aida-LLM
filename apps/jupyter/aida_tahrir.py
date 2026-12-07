@@ -275,14 +275,23 @@ def qator_qosh(yol, qatorlar, varaq=0, jadval=0):
             if m.min_row >= joy:
                 m.shift(0, n)
     ustunlar = j["ustunlar"]
+    # har ustun uchun formula manbasi: shu ustunda formulasi bor eng oxirgi ma'lumot qatori
+    # (oxirgi qatorda tasodifan formula yo'qolgan bo'lsa ham, ustunning formulasi davom etsin)
+    f_manba = {}
+    for c in range(1, j["kenglik"] + 1):
+        for rr in reversed(malumot):
+            v = ws.cell(row=rr, column=c).value
+            if isinstance(v, str) and v.startswith("="):
+                f_manba[c] = ws.cell(row=rr, column=c)
+                break
     for i, q in enumerate(qatorlar):
         r = joy + i
         if isinstance(q, dict):
             q = [q.get(u) for u in ustunlar]
         for c in range(1, j["kenglik"] + 1):
-            manba = ws.cell(row=oxirgi, column=c)
+            manba = f_manba.get(c, ws.cell(row=oxirgi, column=c))
             kat = ws.cell(row=r, column=c)
-            _uslub_nusxa(manba, kat)
+            _uslub_nusxa(ws.cell(row=oxirgi, column=c), kat)
             qiymat = q[c - 1] if c - 1 < len(q) else None
             if isinstance(qiymat, str) and not qiymat.strip():
                 qiymat = None
