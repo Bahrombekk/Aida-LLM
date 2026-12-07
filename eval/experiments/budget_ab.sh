@@ -1,8 +1,9 @@
 #!/bin/bash
 # Ishlab chiqarish darajalari bilan: oddiy savollar chegarasi 512 (hozirgi) va 256. Murakkab/rasm — 1024, salom — 32.
-cd ~/sarob
+. "$(dirname "$(readlink -f "$0")")/../../scripts/env.sh"
+mkdir -p "$SAROB_VAR/eval_out" && cd "$SAROB_VAR/eval_out"
 for b in 512 256; do
-  SAROB_FILTER=1 SAROB_DEFAULT=$b ~/sarob/venv/bin/python sarob_eval.py eval_def$b.md 1 > /tmp/def$b.log 2>&1
+  SAROB_FILTER=1 SAROB_DEFAULT=$b "$SAROB_VAR/venv/bin/python" "$SAROB_ROOT/eval/suite/sarob_eval.py" eval_def$b.md 1 > /tmp/def$b.log 2>&1
   python3 - "$b" <<'PY'
 import re, sys
 b = sys.argv[1]

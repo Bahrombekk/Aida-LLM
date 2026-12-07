@@ -1,7 +1,7 @@
 [Unit]
 Description=Sarob: Spark harorat kuzatuvi
 [Service]
-ExecStart=%h/sarob/bot/harorat.sh
+ExecStart=%h/Desktop/Sarob-LLM/apps/monitoring/harorat.sh
 Restart=always
 RestartSec=10
 [Install]

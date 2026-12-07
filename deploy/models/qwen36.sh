@@ -6,7 +6,7 @@ docker rm -f sarob-vllm-q36 >/dev/null 2>&1
 docker run -d --name sarob-vllm-q36 --restart unless-stopped \
   --device nvidia.com/gpu=all --ipc host --shm-size 16g \
   --network host \
-  -v "$HOME/models:/models:ro" \
+  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
   -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   "$IMAGE" \
   --model /models/qwen36-35b-a3b-nvfp4 \

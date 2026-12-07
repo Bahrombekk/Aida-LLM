@@ -1,9 +1,10 @@
 #!/bin/bash
 # Tajriba: o'ylash uslubi — hozirgi prompt va "qisqa qoralama" prompt (31 savol, o'ylash yoqiq, chegara 1024).
 # O'lchanadi: o'ylash tokenlari, vaqt; to'g'rilik natija fayllaridan ko'z bilan baholanadi.
-cd ~/sarob
+. "$(dirname "$(readlink -f "$0")")/../../scripts/env.sh"
+mkdir -p "$SAROB_VAR/eval_out" && cd "$SAROB_VAR/eval_out"
 python3 - <<'EOF'
-p = open("sarob_prompt.md", encoding="utf-8").read()
+import os; p = open(os.environ["SAROB_ROOT"] + "/apps/webui/prompts/sarob.md", encoding="utf-8").read()
 old = [l for l in p.split("\n") if l.startswith("- Ichki fikrlashni (thinking)")][0]
 new = ("- Ichki fikrlashni (thinking) ingliz tilida, QISQA QORALAMA ko'rinishida yurit: to'liq gaplar, kirish so'zlari, "
        "savolni qayta aytib berish va javob matnini oldindan yozib chiqish YO'Q. Faqat kalit qadamlar: maqsad -> kerakli "
@@ -12,8 +13,8 @@ new = ("- Ichki fikrlashni (thinking) ingliz tilida, QISQA QORALAMA ko'rinishida
 open("/tmp/sarob_prompt_qisqa.md", "w", encoding="utf-8").write(p.replace(old, new))
 print("qisqa prompt tayyor")
 EOF
-SAROB_BUDGET=1024 ~/sarob/venv/bin/python sarob_eval.py eval_think_hozir.md 1 > /tmp/think_hozir.log 2>&1
-SAROB_BUDGET=1024 SAROB_PROMPT=/tmp/sarob_prompt_qisqa.md ~/sarob/venv/bin/python sarob_eval.py eval_think_qisqa.md 1 > /tmp/think_qisqa.log 2>&1
+SAROB_BUDGET=1024 "$SAROB_VAR/venv/bin/python" "$SAROB_ROOT/eval/suite/sarob_eval.py" eval_think_hozir.md 1 > /tmp/think_hozir.log 2>&1
+SAROB_BUDGET=1024 SAROB_PROMPT=/tmp/sarob_prompt_qisqa.md "$SAROB_VAR/venv/bin/python" "$SAROB_ROOT/eval/suite/sarob_eval.py" eval_think_qisqa.md 1 > /tmp/think_qisqa.log 2>&1
 for f in eval_think_hozir.md eval_think_qisqa.md; do
   python3 - "$f" <<'EOF'
 import re, sys

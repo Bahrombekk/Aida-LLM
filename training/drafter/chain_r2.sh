@@ -1,8 +1,9 @@
 #!/bin/bash
 # 2-raund: hozirgi Gemma (lm_head FP8) bilan javob yaratish -> faqat 2-raund javoblarini ajratish ->
 # joriy o'zbekcha taxminchidan davom ettirib o'qitish. Spark'da: nohup ./chain_r2.sh > chain_r2.log 2>&1 &
-cd ~/sarob/train
-cp ~/sarob/sarob_prompt.md sarob_prompt.md          # joriy tizim prompti
+: "${SAROB_ROOT:=$HOME/Desktop/Sarob-LLM}" "${SAROB_VAR:=$SAROB_ROOT/var}" "${SAROB_MODELS:=$SAROB_VAR/models}"
+cd "$SAROB_VAR/train"
+cp "$SAROB_ROOT/apps/webui/prompts/sarob.md" sarob_prompt.md          # joriy tizim prompti
 echo "$(date +%H:%M) javob yaratish boshlandi"
 PAR=96 PROMPTS=prompts_r2.jsonl ./run_gen.sh > gen_r2.log 2>&1
 python3 - <<'PY'

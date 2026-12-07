@@ -2,30 +2,31 @@
 
 Ishlatish (Spark'da): python3 sarob_eval.py [natija.md] [thinking=0|1] [savol_raqamlari...]
 """
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
 import base64, json, os, subprocess, sys, time, types, urllib.request, uuid
 from concurrent.futures import ThreadPoolExecutor
 
 HOME = os.path.expanduser("~")
 VLLM = os.environ.get("SAROB_URL", "http://127.0.0.1:8000/v1/chat/completions")
 MODEL = os.environ.get("SAROB_MODEL", "gemma-4-26b")
-OUT = sys.argv[1] if len(sys.argv) > 1 else f"{HOME}/sarob/eval_natija.md"
+OUT = sys.argv[1] if len(sys.argv) > 1 else f"{EVAL_OUT}/eval_natija.md"
 THINK = len(sys.argv) > 2 and sys.argv[2] == "1"
 ONLY = {int(x) for x in sys.argv[3:]}
 
 # --- Asboblar: Open WebUI'dagi bilan bir xil kod ---
 mod = types.ModuleType("tool_internet")
-exec(open(f"{HOME}/sarob/tool_internet.py", encoding="utf-8").read(), mod.__dict__)
+exec(open(f"{TOOLS_DIR}/internet.py", encoding="utf-8").read(), mod.__dict__)
 NET = mod.Tools()
-os.environ.setdefault("SAROB_BAZALAR", f"{HOME}/sarob/bazalar")
+os.environ.setdefault("SAROB_BAZALAR", BAZALAR)
 bmod = types.ModuleType("tool_baza")
-exec(open(f"{HOME}/sarob/tool_baza.py", encoding="utf-8").read(), bmod.__dict__)
+exec(open(f"{TOOLS_DIR}/baza.py", encoding="utf-8").read(), bmod.__dict__)
 DB = bmod.Tools()
 
 
 FILT = None
 if os.environ.get("SAROB_FILTER"):
     fmod = types.ModuleType("filter_tezlik")
-    exec(open(f"{HOME}/sarob/filter_tezlik.py", encoding="utf-8").read(), fmod.__dict__)
+    exec(open(f"{FILTERS_DIR}/tezlik.py", encoding="utf-8").read(), fmod.__dict__)
     fmod.DEFAULT_BUDGET = int(os.environ.get("SAROB_DEFAULT", fmod.DEFAULT_BUDGET))
     FILT = fmod.Filter()
 
@@ -33,7 +34,7 @@ if os.environ.get("SAROB_FILTER"):
 def execute_code(code: str) -> str:
     """Kodni Jupyter konteynerida bajaradi (Open WebUI'dagi execute_code o'rniga)."""
     name = f"_eval_{uuid.uuid4().hex[:8]}.py"
-    path = f"{HOME}/sarob/workspace/{name}"
+    path = f"{WORKSPACE}/{name}"
     open(path, "w", encoding="utf-8").write(code)
     try:
         p = subprocess.run(["docker", "exec", "-w", "/workspace", "sarob-jupyter", "python3", f"/workspace/{name}"],
@@ -88,7 +89,7 @@ TOOLS = [
 
 def system_prompt():
     t = time.localtime()
-    return (open(os.environ.get("SAROB_PROMPT", f"{HOME}/sarob/sarob_prompt.md"), encoding="utf-8").read()
+    return (open(os.environ.get("SAROB_PROMPT", PROMPT), encoding="utf-8").read()
             .replace("{{CURRENT_DATE}}", time.strftime("%Y-%m-%d", t))
             .replace("{{CURRENT_WEEKDAY}}", time.strftime("%A", t))
             .replace("{{CURRENT_TIME}}", time.strftime("%H:%M", t)))
@@ -96,7 +97,7 @@ def system_prompt():
 
 def make_test_image():
     """Rasmdan o'qish sinovi uchun matnli rasm (chek)."""
-    img_path = f"{HOME}/sarob/workspace/_chek.png"
+    img_path = f"{WORKSPACE}/_chek.png"
     code = r'''
 from PIL import Image, ImageDraw, ImageFont
 im = Image.new("RGB", (640, 420), "white"); d = ImageDraw.Draw(im)
@@ -189,7 +190,7 @@ df.to_excel("/workspace/fayllar/sinov_savdo.xlsx", index=False)
 def run(idx, cat, q):
     msgs = [{"role": "system", "content": system_prompt()}]
     if q.startswith("IMAGE2:"):
-        img2 = "data:image/png;base64," + base64.b64encode(open(f"{HOME}/sarob/workspace/_vagon.png", "rb").read()).decode()
+        img2 = "data:image/png;base64," + base64.b64encode(open(f"{WORKSPACE}/_vagon.png", "rb").read()).decode()
         msgs.append({"role": "user", "content": [{"type": "text", "text": q[7:]},
                                                  {"type": "image_url", "image_url": {"url": img2}}]})
     elif q.startswith("IMAGE:"):

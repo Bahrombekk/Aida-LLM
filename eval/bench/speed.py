@@ -1,10 +1,11 @@
 """Tezlik o'lchovi: haqiqiy Sarob prompti + asboblar bilan birinchi token vaqti (TTFT) va tok/s."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
 import json, sys, time, types, urllib.request
 
 URL, MODEL, PROMPT = sys.argv[1], sys.argv[2], sys.argv[3]
 THINK = len(sys.argv) > 4 and sys.argv[4] == "1"
 mod = types.ModuleType("t")
-exec(open("/home/dasuty/sarob/tool_internet.py", encoding="utf-8").read(), mod.__dict__)
+exec(open(f"{TOOLS_DIR}/internet.py", encoding="utf-8").read(), mod.__dict__)
 T = mod.Tools()
 tools = [{"type": "function", "function": {"name": n, "description": getattr(T, n).__doc__.strip(),
           "parameters": {"type": "object", "properties": {"q": {"type": "string"}}}}}

@@ -1,8 +1,9 @@
 """O'ylash javob matniga aralashadimi? 12 ta o'ylash talab qiladigan savol, 512 token chegarasi bilan."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
 import json, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-SYS = open("/home/dasuty/sarob/sarob_prompt.md").read().replace("{{CURRENT_DATE}}", "2026-10-13") \
+SYS = open(PROMPT).read().replace("{{CURRENT_DATE}}", "2026-10-13") \
     .replace("{{CURRENT_WEEKDAY}}", "Tuesday")
 QS = ["Ota o'g'lidan 30 yosh katta. 5 yildan keyin ota o'g'lidan 3 baravar katta bo'ladi. Hozir har biri necha yoshda?",
       "Toshkent va Samarqand orasidagi masofa qancha va Afrosiyobda qancha vaqt ketadi?",

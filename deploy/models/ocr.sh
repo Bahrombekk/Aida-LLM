@@ -7,7 +7,7 @@ docker rm -f sarob-vllm-ocr >/dev/null 2>&1
 docker run -d --name sarob-vllm-ocr --restart unless-stopped \
   --device nvidia.com/gpu=all --ipc host --shm-size 4g \
   --network host \
-  -v "$HOME/models:/models:ro" \
+  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
   -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   "$IMAGE" \
   --model /models/paddleocr-vl-1.6 \

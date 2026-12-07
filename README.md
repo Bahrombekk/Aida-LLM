@@ -42,15 +42,18 @@ Sarob-LLM/
 │       ├── install/         install_tool.py, install_filter.py, make_sarob.py
 │       └── branding/        logotip generatori
 ├── deploy/                  ishga tushirish
-│   ├── models/              gemma.sh (:8000), qwen.sh (:8001), ocr.sh (:8002), embedding.sh (:8002),
+│   ├── compose.yaml         yordamchi xizmatlar, Open WebUI va bot — bitta faylda
+│   ├── models/              gemma.sh (:8000), qwen.sh (:8001), ocr.sh / embedding.sh (:8002),
 │   │                        qwen36.sh (sinov), restart-all.sh (navbat bilan qayta ishga tushirish)
-│   ├── services.sh          yordamchi xizmatlar: Ollama, Jupyter, fayllar, SearXNG, brauzer, terminal
-│   ├── webui.sh             Open WebUI konteyneri (:3000)
-│   ├── bot.sh               Telegram bot konteyneri
 │   ├── install-webui.sh     asbob/filtr/modellarni Open WebUI'ga o'rnatish
-│   ├── searxng/             qidiruv tizimi sozlamasi
+│   ├── searxng/             qidiruv tizimi sozlamasi (namuna)
 │   └── systemd/             sarob-harorat.service
-├── scripts/                 deploy.sh, set-telegram-token.sh, db/ (sanitize_db.py, sarob_ro.sql)
+├── scripts/
+│   ├── env.sh               yo'llar: SAROB_ROOT, SAROB_VAR, SAROB_MODELS
+│   ├── compose.sh           docker compose + yo'llar + maxfiy kalitlar
+│   ├── deploy.sh            kompyuterdan Spark'ga yetkazish
+│   ├── set-telegram-token.sh
+│   └── db/                  sanitize_db.py, sarob_ro.sql
 ├── eval/
 │   ├── suite/               sarob_eval.py (31 savol), compare.py
 │   ├── bench/               tezlik, kesh, MTP o'lchovlari
@@ -59,38 +62,57 @@ Sarob-LLM/
 ├── training/drafter/        o'zbekcha MTP taxminchisini o'qitish
 ├── tools/quantize/          lm_head ni FP8 ga o'tkazish
 ├── docs/research/           tadqiqot natijalari va tajriba rejalari
+├── Makefile                 kundalik buyruqlar (make help)
 │
-├── runtime/                 git'ga kirmaydi: ma'lumotlar va maxfiy fayllar (faqat Spark'da)
-└── models/                  git'ga kirmaydi: modellar (~/models shu yerga havola)
+└── var/                     git'ga kirmaydi — faqat Spark'da
+    ├── secrets/             jupyter_token, terminal_key, owui_secret, telegram_token, pg/*.dsn, searxng/
+    ├── data/                owui/ (suhbatlar, sozlamalar), terminal-home/, bot/, bazalar/, workspace/, branding/
+    ├── models/              modellar (~198 GB)
+    ├── train/               o'qitish ishchi papkasi va ma'lumotlari
+    ├── eval_out/  logs/  backups/  venv/  bin/
+```
+
+Qoida: **kod faqat repozitoriyda, `var/` da faqat ma'lumot.** Konteynerlar kod fayllarini to'g'ridan-to'g'ri
+repozitoriydan ulaydi. `~/sarob` va `~/models` — `var/` va `var/models/` ga qulaylik uchun havolalar.
+
+## Ishlatish (Spark'da, repozitoriy ildizidan)
+
+```bash
+make help            # buyruqlar ro'yxati
+make up              # yordamchi xizmatlar, Open WebUI va bot
+make ps              # holat
+make logs s=bot      # loglar
+make restart-bot     # asbob yoki prompt o'zgargach
+make install-webui   # asbob/filtr/modellarni Open WebUI'ga qayta o'rnatish
+make models          # Qwen va Gemma'ni navbat bilan qayta ishga tushirish
+
+deploy/models/gemma.sh                      # bitta modelni (qayta) ishga tushirish
+MTP_K=3 deploy/models/gemma.sh              # sinov uchun parametr bilan
 ```
 
 Model skriptlarida KV-kesh hajmi `--kv-cache-memory-bytes` bilan aniq beriladi (`KV_BYTES` bilan
-o'zgartiriladi): foiz bilan berilganda modellar birga ishga tushsa, hisob adashadi.
+o'zgartiriladi): foiz bilan berilganda modellar birga ishga tushsa, hisob adashadi. Shuning uchun modellarni
+hech qachon birga emas, `make models` bilan navbatma-navbat ishga tushiring.
 
-## O'rnatish / yangilash
+## Yangilash
 
 ```bash
 # kompyuterdan: avval git push, keyin
 bash scripts/deploy.sh          # Spark'da git pull + Open WebUI asbob/filtr/modellari
 bash scripts/deploy.sh bot      # + Telegram botni qayta qurish
-
-# Spark'da modellar va xizmatlarni (qayta) ishga tushirish
-cd ~/sarob && ./start_services.sh && ./sarob_vllm.sh && ./sarob_vllm_pro.sh && ./sarob_webui.sh
 ```
 
-### Spark'dagi ishchi papka
+Bot va brauzer konteynerlariga kod fayllari bittalab ulangan: `git pull` dan keyin ular eski nusxani
+ko'rib turadi, shuning uchun `make restart-bot` (yoki `scripts/compose.sh up -d --force-recreate browser`) kerak.
 
-`~/sarob` — `~/Desktop/Sarob-LLM/runtime` ga havola. Ichida:
+## Sozlama va maxfiy fayllar
 
-- **ma'lumotlar**: `owui-data/` (Open WebUI: suhbatlar, sozlamalar), `terminal-home/`, `bot/data/`,
-  `bazalar/`, `workspace/`, `train/`, `logs/`, `eval_out/`, `backups/`;
-- **maxfiy fayllar** (`.gitignore`): `.jupyter_token`, `.terminal_key`, `.owui_secret`,
-  `bot/.telegram_token`, `pg/*.dsn`;
-- **eski nomdagi havolalar**: `sarob_vllm.sh`, `tool_internet.py` va h.k. — repozitoriydagi fayllarga
-  ishora qiladi (kod nusxasi emas), shuning uchun eski buyruqlar va yo'llar ishlashda davom etadi.
-  Bu fayllarni `runtime/` da emas, repozitoriyda tahrirlang.
-
-Hali `runtime/` ichida nusxa bo'lib turgan kod: `bot/`, `browser/`, `jupyter/` (Docker qurish papkalari).
+- Yo'llar `scripts/env.sh` da aniqlanadi; boshqa joyga ko'chirish uchun `.env.example` ni `.env` qilib oling.
+- Maxfiy fayllar faqat `var/secrets/` da turadi va repozitoriyga kirmaydi. `scripts/compose.sh` ularni
+  o'qib, konteynerlarga uzatadi. Yangi o'rnatishda: `openssl rand -hex 24 > var/secrets/jupyter_token`
+  (xuddi shunday `terminal_key`, `owui_secret`), bot tokeni uchun `scripts/set-telegram-token.sh`.
+- O'qitish (`training/drafter/`) `var/train/` ichida, skriptlar nusxasi bilan ishlaydi (konteyner shu papkani
+  ulaydi): qayta o'qitishdan oldin `cp training/drafter/*.{sh,py} var/train/`.
 
 ## O'lchangan natijalar (2026-10-13/14)
 
@@ -121,8 +143,8 @@ Gemma taqsimotiga KL-distillatsiya bilan o'qitildi (~15 soat Spark'da). Natija:
 | O'zbekcha javob tezligi | 43.8 tok/s | **70.5 tok/s** |
 | Inglizcha / ruscha tezlik | 69.8 / 68.0 | 66.1 / 64.8 (−5%) |
 
-O'qitilgan taxminchi Spark'da: `~/models/gemma4-26b-assistant-uz` (840 MB, repozitoriyga kirmaydi).
-Eskisiga qaytish: `DRAFTER=/models/gemma4-26b-assistant ./sarob_vllm.sh`.
+O'qitilgan taxminchi Spark'da: `var/models/gemma4-26b-assistant-uz` (840 MB, repozitoriyga kirmaydi).
+Eskisiga qaytish: `DRAFTER=/models/gemma4-26b-assistant deploy/models/gemma.sh`.
 
 ## Muhim saboqlar
 

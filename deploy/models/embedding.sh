@@ -3,7 +3,7 @@
 # Bilim bazasi uchun lokal embedding xizmati — DGX Spark'da.
 # BU SKRIPT SPARK'DA ISHLAYDI.
 #
-#   bash ~/spark-embedding-server.sh [model]
+#   deploy/models/embedding.sh [model]
 #       model: qwen (standart) yoki bge
 #
 # Nega alohida konteyner: vLLM bitta jarayonda bitta modelni beradi va
@@ -85,8 +85,8 @@ docker run -d --name "${NAME}" \
   --device nvidia.com/gpu=all \
   --ipc host \
   --network host \
-  -v /home/dasuty/models:/models:ro \
-  -v /home/dasuty/.cache/vllm:/root/.cache/vllm \
+  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
+  -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   vllm/vllm-openai:v0.31.0 \
   --model "${MODEL_PATH}" \
   --served-model-name "${SERVED}" \

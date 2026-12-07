@@ -1,7 +1,8 @@
 """Aralashgan javob qanday ko'rinishini ushlab olish (tozalash filtri uchun)."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
 import json, urllib.request
 
-SYS = open("/home/dasuty/sarob/sarob_prompt.md").read().replace("{{CURRENT_DATE}}", "2026-10-13") \
+SYS = open(PROMPT).read().replace("{{CURRENT_DATE}}", "2026-10-13") \
     .replace("{{CURRENT_WEEKDAY}}", "Tuesday")
 QS = ["Kreditni muddatidan oldin to'lash foydalimi yoki pulni depozitga qo'yganim maqulmi? 24% kredit, 20% depozit.",
       "Toshkent va Samarqand orasidagi masofa qancha va Afrosiyobda qancha vaqt ketadi?",

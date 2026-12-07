@@ -1,9 +1,10 @@
 #!/bin/bash
 # Tajriba D: o'ylash ichida javob qoralamasini yozmaslik (reja + tekshiruv; hisob va mantiq to'liq).
 # A bilan bir xil sharoit: 31 savol, o'ylash yoqiq, chegara 1024.
-cd ~/sarob
+. "$(dirname "$(readlink -f "$0")")/../../scripts/env.sh"
+mkdir -p "$SAROB_VAR/eval_out" && cd "$SAROB_VAR/eval_out"
 python3 - <<'PY'
-p = open("sarob_prompt.md", encoding="utf-8").read()
+import os; p = open(os.environ["SAROB_ROOT"] + "/apps/webui/prompts/sarob.md", encoding="utf-8").read()
 old = [l for l in p.split("\n") if l.startswith("- Ichki fikrlashni (thinking)")][0]
 new = ("- Ichki fikrlash (thinking) faqat REJA va TEKSHIRUV uchun, ingliz tilida: savol nimani talab qiladi, qaysi asbob "
        "kerak, qaysi faktlar va raqamlar muhim, qayerda xato qilish mumkin. Javob matnini, misollar, jadvallar, formulalar "
@@ -12,7 +13,7 @@ new = ("- Ichki fikrlash (thinking) faqat REJA va TEKSHIRUV uchun, ingliz tilida
        "(lotin yozuvida). Oddiy savolga (salom, rahmat, tarjima, ta'rif) asbobsiz darhol qisqa javob ber.")
 open("/tmp/sarob_prompt_noDraft.md", "w", encoding="utf-8").write(p.replace(old, new))
 PY
-SAROB_BUDGET=1024 SAROB_PROMPT=/tmp/sarob_prompt_noDraft.md ~/sarob/venv/bin/python sarob_eval.py eval_think_noDraft.md 1 > /tmp/think_noDraft.log 2>&1
+SAROB_BUDGET=1024 SAROB_PROMPT=/tmp/sarob_prompt_noDraft.md "$SAROB_VAR/venv/bin/python" "$SAROB_ROOT/eval/suite/sarob_eval.py" eval_think_noDraft.md 1 > /tmp/think_noDraft.log 2>&1
 python3 - <<'PY'
 import re
 for f in ("eval_think_hozir.md", "eval_think_noDraft.md"):

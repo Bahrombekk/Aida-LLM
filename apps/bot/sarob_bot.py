@@ -22,7 +22,7 @@ TERMINAL_KEY = open("/run/secrets/terminal_key").read().strip()
 LLM_URL = os.environ.get("SAROB_LLM", "http://127.0.0.1:8000/v1/chat/completions")
 LLM_MODEL = os.environ.get("SAROB_MODEL", "gemma-4-26b")
 TERMINAL = "http://127.0.0.1:8099"
-FAYLLAR = "/fayllar"                       # = Open Terminal'dagi ~/fayllar = Spark ~/sarob/workspace/fayllar
+FAYLLAR = "/fayllar"                       # = Open Terminal'dagi ~/fayllar = Spark var/data/workspace/fayllar
 STATE = "/data"                            # egasi, suhbat tarixi, kuzatuv holati
 TZ = dt.timezone(dt.timedelta(hours=5))    # Toshkent vaqti
 MAX_HISTORY = 12                           # oxirgi xabarlar soni (kontekst)

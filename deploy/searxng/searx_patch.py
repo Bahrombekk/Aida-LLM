@@ -1,5 +1,7 @@
 """SearXNG'ga qo'shimcha qidiruv tizimlarini qo'shadi va bloklash vaqtlarini qisqartiradi."""
-p = "/home/dasuty/sarob/searxng/settings.yml"
+import os, pathlib, sys
+_root = os.environ.get("SAROB_ROOT") or str(pathlib.Path(__file__).resolve().parents[2])
+p = sys.argv[1] if len(sys.argv) > 1 else (os.environ.get("SAROB_VAR") or _root + "/var") + "/secrets/searxng/settings.yml"
 s = open(p).read()
 extra = """  - name: startpage
     disabled: false

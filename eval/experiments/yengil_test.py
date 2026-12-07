@@ -1,11 +1,12 @@
 """Yengil suhbat filtri sinovi: uzun suhbatda prompt hajmi va javob vaqti (filtrsiz va filtr bilan)."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
 import base64, copy, json, sys, time, types, urllib.request
 
 mod = types.ModuleType("f")
 exec(open(sys.argv[1], encoding="utf-8").read(), mod.__dict__)
 F = mod.Filter()
-img = "data:image/png;base64," + base64.b64encode(open("/home/dasuty/sarob/workspace/_vagon.png", "rb").read()).decode()
-SYS = open("/home/dasuty/sarob/sarob_prompt.md").read().replace("{{CURRENT_DATE}}", "2026-10-14").replace("{{CURRENT_WEEKDAY}}", "Wednesday")
+img = "data:image/png;base64," + base64.b64encode(open(f"{WORKSPACE}/_vagon.png", "rb").read()).decode()
+SYS = open(PROMPT).read().replace("{{CURRENT_DATE}}", "2026-10-14").replace("{{CURRENT_WEEKDAY}}", "Wednesday")
 big_tool = "Qidiruv natijasi: " + ("Toshkent shahri haqida ma'lumot, aholi 3 mln, maydoni 334 km2. " * 300)
 
 # Real uzun suhbatga o'xshash: 3 ta rasmli savol, 2 ta katta asbob natijasi, keyin yangi oddiy savol

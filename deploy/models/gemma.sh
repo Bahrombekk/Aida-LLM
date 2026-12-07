@@ -14,7 +14,7 @@ docker rm -f sarob-vllm >/dev/null 2>&1
 docker run -d --name sarob-vllm --restart unless-stopped \
   --device nvidia.com/gpu=all --ipc host --shm-size 16g \
   --network host \
-  -v "$HOME/models:/models:ro" \
+  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
   -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   "$IMAGE" \
   --model ${MODEL:-/models/gemma4-26b-nvfp4-lmfp8} \

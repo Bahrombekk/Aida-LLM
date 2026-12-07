@@ -1,6 +1,7 @@
 #!/bin/bash
 # Taxminchini o'zbekchaga o'qitish uchun so'rovlar (prompt) manbalari: ochiq datasetlardan kichik qismlar
-D=$HOME/sarob/train/raw
+: "${SAROB_ROOT:=$HOME/Desktop/Sarob-LLM}" "${SAROB_VAR:=$SAROB_ROOT/var}" "${SAROB_MODELS:=$SAROB_VAR/models}"
+D=$SAROB_VAR/train/raw
 mkdir -p "$D"
 get() {  # get <dataset_id> <fayl> <saqlash_nomi>
   for i in 1 2 3 4 5; do

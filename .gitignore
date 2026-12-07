@@ -19,7 +19,8 @@ __pycache__/
 models/
 data/
 
-# Spark: ishlab turgan fayllar va modellar (scripts/spark_layout.sh)
+# Spark: ma'lumotlar, maxfiy fayllar va modellar
+var/
 runtime/
 models
 logs/

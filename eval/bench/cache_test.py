@@ -1,9 +1,10 @@
 """Prefix kesh ishlayaptimi? Bir xil uzun promptni bir necha marta yuborib, keshdan olingan tokenlarni o'lchaydi."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
 import json, sys, time, urllib.request
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
 MODEL = sys.argv[2] if len(sys.argv) > 2 else "gemma-4-26b"
-system = open("/home/dasuty/sarob/sarob_prompt.md", encoding="utf-8").read().replace("{{CURRENT_DATE}}", "2026-10-13") \
+system = open(PROMPT, encoding="utf-8").read().replace("{{CURRENT_DATE}}", "2026-10-13") \
     .replace("{{CURRENT_WEEKDAY}}", "Tuesday")
 history = "Oldingi suhbat: " + ("Toshkent haqida batafsil ma'lumot. " * 600)  # ~8k token
 

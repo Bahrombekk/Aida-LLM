@@ -1,8 +1,9 @@
 """O'ylash tili: o'zbekcha vs inglizcha — tezlik, o'ylash tokenlari va to'g'rilik."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
 import json, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-BASE = open("/home/dasuty/sarob/sarob_prompt.md").read().replace("{{CURRENT_DATE}}", "2026-10-14") \
+BASE = open(PROMPT).read().replace("{{CURRENT_DATE}}", "2026-10-14") \
     .replace("{{CURRENT_WEEKDAY}}", "Wednesday")
 BASE = BASE.replace("- Ichki fikrlashni (thinking) ham o'zbekcha va qisqa yoz.", "- {THINK}")
 MODES = {

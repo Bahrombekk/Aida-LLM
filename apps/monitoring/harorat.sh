@@ -1,6 +1,7 @@
 #!/bin/bash
-# Spark haroratini har daqiqada ~/sarob/bot/data/harorat.json ga yozadi (Telegram bot o'qiydi)
-OUT="$HOME/sarob/bot/data/harorat.json"
+# Spark haroratini har daqiqada var/data/bot/harorat.json ga yozadi (Telegram bot o'qiydi)
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+OUT="${SAROB_VAR:-$ROOT/var}/data/bot/harorat.json"
 while true; do
   IFS=',' read -r gpu power util reasons < <(nvidia-smi --query-gpu=temperature.gpu,power.draw,utilization.gpu,clocks_event_reasons.active \
     --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')
