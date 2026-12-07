@@ -31,12 +31,13 @@ Internetdan qidiradi, Excel/Word/grafik yaratadi, rasmdagi jadvallarni o'qiydi, 
 ```
 Aida-LLM/
 ├── apps/                    Aidaning o'z kodi
+│   ├── bilim/               temir yo'l bilim bazasi xizmati: gibrid qidiruv (qidiruv.py, server.py)
 │   ├── bot/                 Telegram bot (aida_bot.py, Dockerfile)
 │   ├── browser/             brauzer xizmati (Playwright API)
 │   ├── jupyter/             kod bajarish muhiti (Dockerfile)
 │   ├── monitoring/          harorat kuzatuvi
 │   └── webui/               Open WebUI ichiga o'rnatiladigan qismlar
-│       ├── tools/           internet.py, baza.py, rasm.py
+│       ├── tools/           internet.py, baza.py, rasm.py, bilim.py
 │       ├── filters/         tezlik.py (o'ylash chegarasi 32/512/1024), yengil.py ("Yengil suhbat")
 │       ├── prompts/         aida.md — tizim prompti
 │       ├── install/         install_tool.py, install_filter.py, make_aida.py
@@ -53,7 +54,8 @@ Aida-LLM/
 │   ├── compose.sh           docker compose + yo'llar + maxfiy kalitlar
 │   ├── deploy.sh            kompyuterdan Spark'ga yetkazish
 │   ├── set-telegram-token.sh
-│   └── db/                  sanitize_db.py, aida_ro.sql
+│   ├── db/                  sanitize_db.py, readonly_role.sql
+│   └── kb/                  bilim bazasi: yukla.py, indeks.py, katalog.py, sinov.py, run.sh
 ├── eval/
 │   ├── suite/               aida_eval.py (31 savol), compare.py
 │   ├── bench/               tezlik, kesh, MTP o'lchovlari
@@ -66,7 +68,8 @@ Aida-LLM/
 │
 └── var/                     git'ga kirmaydi — faqat Spark'da
     ├── secrets/             jupyter_token, terminal_key, owui_secret, telegram_token, pg/*.dsn, searxng/
-    ├── data/                owui/ (suhbatlar, sozlamalar), terminal-home/, bot/, bazalar/, workspace/, branding/
+    ├── data/                owui/ (suhbatlar, sozlamalar), terminal-home/, bot/, bazalar/, workspace/, branding/,
+    │                        bilim/ (temir yo'l bilim bazasi)
     ├── models/              modellar (~198 GB)
     ├── train/               o'qitish ishchi papkasi va ma'lumotlari
     ├── eval_out/  logs/  backups/  venv/  bin/
@@ -113,6 +116,40 @@ ko'rib turadi, shuning uchun `make restart-bot` (yoki `scripts/compose.sh up -d 
   (xuddi shunday `terminal_key`, `owui_secret`), bot tokeni uchun `scripts/set-telegram-token.sh`.
 - O'qitish (`training/drafter/`) `var/train/` ichida, skriptlar nusxasi bilan ishlaydi (konteyner shu papkani
   ulaydi): qayta o'qitishdan oldin `cp training/drafter/*.{sh,py} var/train/`.
+
+## Temir yo'l bilim bazasi
+
+Aida temir yo'lga oid savollarga o'ylab topmasdan, hujjatga tayanib va manbasini ko'rsatib javob beradi.
+Baza to'liq lokal: matn, vektorlar va qidiruv Spark'da, hech narsa tashqariga chiqmaydi.
+
+| | |
+|---|---|
+| Hujjatlar | 520 ta, 14 toifada (qonunchilik, standartlar, atamalar, harakat tarkibi, infratuzilma, tashkilot, yuk-logistika, xalqaro, xavfsizlik, metro, darsliklar, umumiy, yangiliklar, muzey) |
+| Bo'laklar | 73 508 (manbadagi 105 831 tadan: 26 086 tasi lex.uz sahifasidagi tugma yozuvlari yoki juda qisqa, 5 709 tasi takror, 528 tasi qolip satr) |
+| Vektorlar | `Qwen3-Embedding-4B` (2560 o'lcham), `deploy/models/embedding.sh qwen4b` — :8002 |
+| Saqlash | `var/data/bilim/bilim.db` (SQLite + FTS5, 102 MB) va `vektorlar.f16` (358 MB) |
+| Xizmat | `aida-bilim`, :8098 (faqat lokal), qidiruv 0,2–0,3 s |
+| Asbob | `temir_yol_bilimi(savol, toifa)` — Open WebUI'da Aida va Aida Pro'ga biriktirilgan |
+| Sinov | 27 savol: qidiruv 26/27, Aida javobi bilan 26/27 (2026-12-07) |
+
+Manbalar: AI Control Plane bilim bazasi (518 hujjat) va muzey avatari bazasi (savol-javoblar va manbalar).
+Qidiruv usuli AI Control Plane'dan ko'chirilgan: ma'no yaqinligi + savoldagi so'zlar (lotin, o'zbek kirill va
+ruscha atama jufti) + noyob atama + qisqartmaning aynan mosligi; bitta hujjatdan ko'pi bilan ikki bo'lak.
+
+Har hujjatda toifa, **ishonch darajasi** (rasmiy, meyor, darslik, rasmiy-sayt, ensiklopediya, yangilik, ichki, boshqa)
+va **hudud** (UZ, RU, xalqaro) bor — asbob ularni modelga uzatadi, model rasmiy hujjatni Vikipediyadan ustun qo'yadi.
+
+```bash
+make bilim-katalog          # var/data/bilim/katalog.csv — hujjatlar ro'yxati (Excel'da ochiladi)
+make bilim-sinov            # 27 savol bilan qidiruvni sinash;  a=--javob — Aida javobi bilan
+make bilim-qur              # manbalardan qayta yig'ish + indeks (o'zgarmagan bo'laklar qayta vektorlanmaydi)
+```
+
+**Tuzatish.** `katalog.csv` dan kerakli qatorlarni `var/data/bilim/tuzatishlar.csv` ga ko'chirib (`kalit` ustuni
+shart), `toifa`, `ishonch`, `hudud`, `sarlavha` yoki `faol` (0 — bazadan chiqarish) ni o'zgartiring, so'ng `make bilim-qur`.
+**Yangi hujjat.** Matnni `var/data/bilim/hujjatlar/<toifa>/<nom>.txt` (yoki `.md`) qilib qo'ying, so'ng `make bilim-qur`.
+Vektorlash GPU'ni to'liq yuklaydi va platani 90 °C dan oshiradi — `indeks.py` harorat 78 °C ga yetganda
+to'xtab, sovishini kutadi (`AIDA_HARORAT_CHEGARA`).
 
 ## O'lchangan natijalar (2026-10-13/14)
 

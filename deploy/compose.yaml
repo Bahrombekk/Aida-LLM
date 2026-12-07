@@ -154,6 +154,24 @@ services:
       - ${AIDA_VAR}/data/branding/web-app-manifest-512x512.png:/app/backend/open_webui/static/web-app-manifest-512x512.png:ro
       - ${AIDA_VAR}/data/branding/favicon.png:/app/build/favicon.png:ro
 
+  # Temir yo'l bilim bazasi: gibrid qidiruv xizmati (vektor + so'z), port 8098 (faqat lokal).
+  # Indeks qayta qurilgach qayta ishga tushiriladi: make bilim-restart
+  bilim:
+    container_name: aida-bilim
+    image: aida-browser
+    restart: unless-stopped
+    network_mode: host
+    mem_limit: 3g
+    working_dir: /app
+    entrypoint: ["uvicorn"]
+    command: ["server:app", "--host", "127.0.0.1", "--port", "8098"]
+    environment:
+      AIDA_BILIM: /data
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${AIDA_ROOT}/apps/bilim:/app:ro
+      - ${AIDA_VAR}/data/bilim:/data:ro
+
   # Telegram bot (o'z agent tsikli). Asboblar va prompt Open WebUI'dagi bilan bir xil fayllardan olinadi.
   # Diqqat: bu fayllar bittalab ulanadi — ular o'zgargach botni qayta yarating (make restart-bot).
   bot:

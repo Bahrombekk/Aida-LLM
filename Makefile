@@ -1,5 +1,5 @@
 # Aida — kundalik buyruqlar. Spark'da repozitoriy ildizidan: make <buyruq>
-.PHONY: help up down ps logs restart-bot install-webui models models-ocr
+.PHONY: help up down ps logs restart-bot install-webui models models-ocr bilim-qur bilim-restart bilim-sinov bilim-katalog
 help:            ## buyruqlar ro'yxati
 	@grep -E "^[a-z-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/" | expand -t 18
 up:              ## yordamchi xizmatlar, Open WebUI va botni ishga tushirish
@@ -18,3 +18,11 @@ models:          ## Qwen va Gemma'ni navbat bilan qayta ishga tushirish (3-5 daq
 	deploy/models/restart-all.sh
 models-ocr:      ## yuqoridagilar + OCR (8002-port bo'sh bo'lishi kerak)
 	deploy/models/restart-all.sh ocr
+bilim-qur:       ## bilim bazasini manbalardan qayta yig'ish va indekslash (o'zgarmagan bo'laklar qayta hisoblanmaydi)
+	scripts/kb/run.sh yukla.py && scripts/kb/run.sh indeks.py && scripts/compose.sh restart bilim
+bilim-restart:   ## bilim xizmatini qayta ishga tushirish
+	scripts/compose.sh up -d --force-recreate bilim
+bilim-sinov:     ## bilim bazasini 27 ta savol bilan sinash (javob bilan: make bilim-sinov a=--javob)
+	scripts/kb/run.sh sinov.py $(a)
+bilim-katalog:   ## hujjatlar ro'yxatini var/data/bilim/katalog.csv ga chiqarish
+	scripts/kb/run.sh katalog.py
