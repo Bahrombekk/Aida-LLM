@@ -13,6 +13,9 @@
   solishtir(a, b, kalit)   ikki jadval farqi: qo'shilgan, o'chirilgan, o'zgargan qatorlar.
   birlashtir(fayllar)      bir xil tuzilmali ko'p faylni bitta jadvalga (manba ustuni bilan).
 
+Bitta faylni joyida tahrirlash (aida_tahrir): ishchi, tahrir, ustun_qosh, qator_qosh, qator_ochir, varaq_yoz, orqaga,
+korish — har o'zgarishdan oldin versiya saqlanadi, keyin chat uchun ko'rinish yangilanadi (excel_korish asbobi).
+
 Formatlar: .xlsx .xlsm (to'liq: formulalar, birlashgan kataklar), .xls .xlsb .ods (qiymatlar — calamine), .csv (kodlash
 avtomatik aniqlanadi: UTF-8 / Windows-1251).
 """
@@ -442,8 +445,10 @@ def hisobot(fayl, varaqlar, sarlavha="", manba="", izoh="", jami=True, diagramma
             ch.set_style(10)
             ch.set_legend({"position": "bottom" if len(diagramma["y"]) > 1 else "none"})
             ws.insert_chart(ust, len(df.columns) + 1, ch, {"x_scale": 1.4, "y_scale": 1.3})
+    from aida_tahrir import _korish_yarat
+    _korish_yarat(yol)
     md = f"[{nom}]({URL}/{nom})"
-    print(md)
+    print(f"{md}\nchatda ko'rsatish: excel_korish(\"{nom}\") asbobini chaqir; keyingi o'zgarishlar shu faylda (ustun_qosh, tahrir...)")
     return md
 
 
@@ -475,9 +480,16 @@ def shablon_toldir(shablon, yangi_fayl, kataklar=None, jadval=None):
                 kat.value = None if (isinstance(val, float) and pd.isna(val)) else val
                 ozgardi += 1
     yol, nom = _yol(yangi_fayl)
+    try:
+        wb.calculation.fullCalcOnLoad = True
+    except Exception:
+        pass
     wb.save(yol)
+    from aida_tahrir import _korish_yarat
+    _korish_yarat(yol)
     md = f"[{nom}]({URL}/{nom})"
-    print(f"{ozgardi} katak yozildi" + (f", {otkazildi} ta formulali katak saqlab qolindi" if otkazildi else "") + f"\n{md}")
+    print(f"{ozgardi} katak yozildi" + (f", {otkazildi} ta formulali katak saqlab qolindi" if otkazildi else "") +
+          f"\n{md}\nchatda ko'rsatish: excel_korish(\"{nom}\") asbobini chaqir; keyingi o'zgarishlar shu faylda (tahrir, ustun_qosh...)")
     return md
 
 
@@ -511,3 +523,7 @@ def birlashtir(fayllar, varaq=0, jadval=0):
     farqli = {k: v for k, v in farqli.items() if v}
     print(f"{len(fayllar)} fayl, {len(natija)} qator" + (f"; ustunlari farq qiladi: {farqli}" if farqli else ""))
     return natija
+
+
+# bitta faylni joyida tahrirlash va chatda ko'rsatish
+from aida_tahrir import ishchi, tahrir, ustun_qosh, qator_qosh, qator_ochir, varaq_yoz, orqaga, korish  # noqa: E402,F401

@@ -1,6 +1,6 @@
 FROM local/vllm-cu130-nightly-pandas:latest
 RUN pip install --no-cache-dir jupyter_server ipykernel openpyxl python-docx xlsxwriter matplotlib reportlab pypdf tabulate
-RUN pip install --no-cache-dir python-calamine xlrd
+RUN pip install --no-cache-dir python-calamine xlrd pycel
 RUN useradd -m -u 1000 aida || true
 WORKDIR /workspace
 ENTRYPOINT []

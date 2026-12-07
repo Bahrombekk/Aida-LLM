@@ -202,6 +202,14 @@ rasmlari ko'rinmasligi mumkin.
 | `shablon_toldir(shablon, yangi, kataklar, jadval)` | mavjud blankani bezagi va formulalari bilan saqlab to'ldiradi (asl fayl o'zgarmaydi) |
 | `solishtir(a, b, kalit)` / `birlashtir(fayllar)` | ikki jadval farqi / ko'p faylni bitta jadvalga |
 
+**Bitta faylda ishlash (odam Excel'da ishlagandek).** `ishchi(fayl)` yuklangan faylning tahrirlanadigan nusxasini
+`var/data/workspace/fayllar/` da bir marta yaratadi; keyingi o'zgarishlar o'sha faylda: `tahrir`, `ustun_qosh`
+(formula shabloni `=E{r}/D{r}`), `qator_qosh` ("Jami" dan oldin, formulalar va SUM diapazonlari kengayadi),
+`qator_ochir` (diapazonlar qisqaradi), `varaq_yoz`, `orqaga` (har o'zgarishdan oldin `.versiyalar/` ga nusxa).
+Har saqlashdan keyin `.korish/<nom>.html` yangilanadi va Open WebUI asbobi `excel_korish` uni chatning o'zida
+Excel ko'rinishida ochadi (varaq tablari, ustun harflari, qator raqamlari, ranglar, birlashgan kataklar, formulalar
+`pycel` bilan hisoblangan). Kod: `apps/jupyter/aida_tahrir.py`, `apps/webui/tools/excel_korish.py`.
+
 Formatlar: `.xlsx .xlsm` to'liq (formulalar, birlashgan kataklar); `.xls .xlsb .ods` qiymatlar (`python-calamine`);
 `.csv` kodlashi avtomatik (UTF-8 / Windows-1251). Sinov fayllari: `var/data/workspace/sinov_excel/`.
 

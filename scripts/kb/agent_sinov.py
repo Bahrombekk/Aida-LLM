@@ -58,7 +58,17 @@ def execute_code(code: str) -> str:
         os.remove(f"{ws}/{nom}")
 
 
+def excel_korish(fayl_nomi):
+    yol = os.path.join(os.path.expanduser("~/aida/data/workspace/fayllar/.korish"), os.path.basename(fayl_nomi) + ".html")
+    return json.dumps({"natija": f"{fayl_nomi} chatda ko'rsatildi" if os.path.exists(yol) else f"{fayl_nomi} uchun ko'rinish topilmadi"},
+                      ensure_ascii=False)
+
+
 if os.path.exists("/var/run/docker.sock") and not os.path.exists("/.dockerenv"):
+    FUNKS["excel_korish"] = lambda fayl_nomi: excel_korish(fayl_nomi)
+    TOOLS.append({"type": "function", "function": {"name": "excel_korish",
+                  "description": "Excel faylini chat ichida jadval ko'rinishida ochadi. Har o'zgarishdan keyin chaqir.",
+                  "parameters": {"type": "object", "properties": {"fayl_nomi": {"type": "string"}}, "required": ["fayl_nomi"]}}})
     FUNKS["execute_code"] = lambda code: execute_code(code)
     TOOLS.append({"type": "function", "function": {"name": "execute_code",
                   "description": "Python kodini Jupyter'da bajaradi (pandas, matplotlib, aida_grafik). Natija: stdout.",

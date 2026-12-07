@@ -34,7 +34,7 @@ meta = {
         {"content": "Menga rasmiy xat namunasini Word formatida tayyorla"},
     ],
     "tags": [{"name": "aida"}],
-    "toolIds": ["aida_internet", "aida_baza", "aida_rasm", "aida_bilim"],
+    "toolIds": ["aida_internet", "aida_baza", "aida_rasm", "aida_bilim", "aida_excel_korish"],
     "builtinTools": dict(BUILTIN_OFF),
     "filterIds": ["aida_tezlik", "aida_yengil"],
     "defaultFeatureIds": ["code_interpreter", "memory"],
