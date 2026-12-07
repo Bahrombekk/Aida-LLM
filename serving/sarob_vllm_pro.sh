@@ -1,4 +1,5 @@
 #!/bin/bash
+# KV-kesh hajmi aniq bayt bilan beriladi: foiz bilan berilganda yuklanishda uchala model bir vaqtda ishga tushsa, hisob adashardi (2026-11-10: Qwen 6 GB orniga 26.7 GB oldi).
 # Sarob Pro miyasi: Qwen3.8 27B (NVFP4) + MTP, vLLM'da. Port: 8001 (faqat lokal)
 IMAGE=${IMAGE:-vllm/vllm-openai:v0.31.0}
 SPEC=${SPEC:-'{"method":"mtp","num_speculative_tokens":3}'}
@@ -15,6 +16,7 @@ docker run -d --name sarob-vllm-pro --restart unless-stopped \
   --kv-cache-dtype fp8_e4m3 \
   --max-model-len 131072 \
   --gpu-memory-utilization 0.28 \
+  --kv-cache-memory-bytes ${KV_BYTES:-7516192768} \
   --max-num-seqs 4 \
   --max-num-batched-tokens 4096 \
   --kernel-config '{"enable_flashinfer_autotune": false}' \

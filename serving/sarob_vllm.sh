@@ -1,4 +1,5 @@
 #!/bin/bash
+# KV-kesh hajmi aniq bayt bilan beriladi: foiz bilan berilganda yuklanishda uchala model bir vaqtda ishga tushsa, hisob adashardi (2026-11-10: Qwen 6 GB orniga 26.7 GB oldi).
 # Sarob miyasi: Gemma 4 26B-A4B (unsloth NVFP4, Marlin'siz) + MTP spekulyativ dekodlash, vLLM'da
 # Taxminchi: o'zbekchaga o'qitilgan (training/), k=2 — o'zbekcha javob 43.8 -> 70.5 tok/s
 # lm_head FP8 (serving/tools/untie_lmhead_fp8.py): +12% — o'zbekcha 69 -> 77 tok/s, sifat takroriy sinovda o'zgarmadi
@@ -22,6 +23,7 @@ docker run -d --name sarob-vllm --restart unless-stopped \
   --kv-cache-dtype fp8 \
   --max-model-len 131072 \
   --gpu-memory-utilization 0.35 \
+  --kv-cache-memory-bytes ${KV_BYTES:-8589934592} \
   --max-num-seqs ${MAX_SEQS:-8} \
   --speculative-config "{\"method\":\"mtp\",\"model\":\"${DRAFTER:-/models/gemma4-26b-assistant-uz-fp8}\",\"num_speculative_tokens\":${MTP_K:-2}}" \
   --limit-mm-per-prompt '{"image":32,"audio":0,"video":0}' \

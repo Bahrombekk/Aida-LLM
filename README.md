@@ -30,7 +30,7 @@ Internetdan qidiradi, Excel/Word/grafik yaratadi, rasmdagi jadvallarni o'qiydi, 
 
 | Papka | Ichida nima bor |
 |---|---|
-| `serving/` | vLLM'da modellarni ishga tushirish: `sarob_vllm.sh` (Gemma, asosiy), `sarob_vllm_pro.sh` (Qwen3.8 Pro), `sarob_vllm_q36.sh` (sinov: Qwen3.6-A3B) |
+| `serving/` | vLLM'da modellarni ishga tushirish: `sarob_vllm.sh` (Gemma, asosiy), `sarob_vllm_pro.sh` (Qwen3.8 Pro), `sarob_vllm_q36.sh` (sinov: Qwen3.6-A3B), `sarob_vllm_ocr.sh` (PaddleOCR-VL, :8002), `restart_kv.sh` (uchala modelni navbat bilan qayta ishga tushiradi). KV-kesh hajmi `--kv-cache-memory-bytes` bilan aniq beriladi (`KV_BYTES` bilan o'zgartiriladi) |
 | `webui/` | Open WebUI konteyneri (`sarob_webui.sh`), Sarob modellarini yaratish (`make_sarob.py`), tizim prompti (`sarob_prompt.md`), asbob/filtr o'rnatuvchilari, logo |
 | `tools/` | Sarob asboblari: internet (qidiruv, sahifa, brauzer, chuqur tadqiqot, GitHub, valyuta, chatdagi fayllar), bazalar, rasmlardan Excel |
 | `filters/` | `filter_tezlik.py` — savol turiga qarab o'ylash chegarasi (32/512/1024), halqadan himoya, aralashgan o'ylashni tozalash; `filter_yengil.py` — "Yengil suhbat" tugmasi |
