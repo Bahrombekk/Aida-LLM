@@ -190,6 +190,21 @@ Tuzilma va jarayonlar (tashkiliy tuzilma, hujjat aylanishi) mermaid diagrammasi 
 chatda chizadi. Fayl serveri faqat mahalliy tarmoqda (192.168.8.165) ochiladi; Tailscale orqali kirilganda diagramma
 rasmlari ko'rinmasligi mumkin.
 
+### Murakkab Excel'lar
+
+`apps/jupyter/aida_excel.py` (Jupyter'da `from aida_excel import ...`) — Aida murakkab fayllarni avval tushunadi, keyin hisoblaydi:
+
+| Funksiya | Nima qiladi |
+|---|---|
+| `tuzilma(fayl)` | faylning xaritasi: varaqlar (yashirinlari ham), jadvallar, ko'p qatorli birlashgan sarlavhalar, "Jami" qatorlari, matnli raqamlar, kod ustunlari (ESR, INN — yig'ilmaydi), formulalar va varaqlararo bog'lanish yo'nalishi, tanlov ro'yxatlari, nomli diapazonlar, blankadagi to'ldiriladigan joylar |
+| `oqi(fayl, varaq, jadval)` | DataFrame: sarlavhalar birlashtirilgan ("2024-yil · Reja"), matnli raqamlar songa, "Jami" qatorlari ajratilgan |
+| `hisobot(fayl, {"Varaq": df}, ...)` | rasmiy Excel: sarlavha, manba, jonli `SUBTOTAL` jami, son/foiz formatlari, filtr, muzlatilgan sarlavha, Excel diagrammasi |
+| `shablon_toldir(shablon, yangi, kataklar, jadval)` | mavjud blankani bezagi va formulalari bilan saqlab to'ldiradi (asl fayl o'zgarmaydi) |
+| `solishtir(a, b, kalit)` / `birlashtir(fayllar)` | ikki jadval farqi / ko'p faylni bitta jadvalga |
+
+Formatlar: `.xlsx .xlsm` to'liq (formulalar, birlashgan kataklar); `.xls .xlsb .ods` qiymatlar (`python-calamine`);
+`.csv` kodlashi avtomatik (UTF-8 / Windows-1251). Sinov fayllari: `var/data/workspace/sinov_excel/`.
+
 ### O'rganish: tasdiqlangan javoblar
 
 Foydalanuvchi Aida'ni tuzatsa ("yo'q, to'g'risi ..."), Aida `tuzatish_taklif` bilan uni
