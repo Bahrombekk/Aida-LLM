@@ -92,6 +92,9 @@ def soro(msgs):
     if os.environ.get("AIDA_THINK", "1") == "1":   # Open WebUI'dagi "aida" modeli kabi: o'ylash yoqiq
         body["chat_template_kwargs"] = {"enable_thinking": True}
         body["max_tokens"] = 4000
+        if os.environ.get("BUDGET"):  # Open WebUI filtridagi o'ylash chegarasini taqlid qilish
+            body["thinking_token_budget"] = int(os.environ["BUDGET"])
+            body["max_tokens"] = int(os.environ["BUDGET"]) + 2048
     req = urllib.request.Request(LLM, json.dumps(body).encode(), {"Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=300))["choices"][0]["message"]
 
@@ -105,7 +108,7 @@ def main():
         for savol in navbat:
             msgs.append({"role": "user", "content": savol})
             boshi, chaqiruv = time.monotonic(), []
-            for _ in range(8):
+            for _ in range(int(os.environ.get('QADAM', 8))):
                 m = soro(msgs)
                 tc = m.get("tool_calls") or []
                 msgs.append({k: v for k, v in m.items() if k in ("role", "content", "tool_calls") and v is not None})

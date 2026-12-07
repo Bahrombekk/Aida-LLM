@@ -140,7 +140,26 @@ def _bloklar(g):
             bloklar.append((boshi, i - 1)); boshi = None
     if boshi is not None:
         bloklar.append((boshi, len(g) - 1))
-    return bloklar
+    # Sarlavha bilan ma'lumot orasida 1–2 bo'sh qator bo'lsa (davlat blankalarida ko'p) — bu bitta jadval:
+    # qisqa blok (sarlavha) keyingi blokka qo'shiladi
+    birlashgan = []
+    for b, o in bloklar:
+        if birlashgan:
+            pb, po = birlashgan[-1]
+            if b - po - 1 <= 2 and po - pb + 1 <= 6:
+                birlashgan[-1] = (pb, o)
+                continue
+        birlashgan.append((b, o))
+    return birlashgan
+
+
+def _keyingi_toliq(g, i, o):
+    """i-qatordan boshlab (o gacha) birinchi bo'sh bo'lmagan qator indeksi yoki None."""
+    while i <= o:
+        if not all(_bosh(v) for v in g[i]):
+            return i
+        i += 1
+    return None
 
 
 def _jadval_top(g, b, o):
@@ -153,20 +172,26 @@ def _jadval_top(g, b, o):
         row = g[i]
         toliq = sum(1 for v in row if not _bosh(v))
         matn = sum(1 for v in row if _matnmi(v))
-        if toliq >= max(2, 0.6 * kenglik) and matn >= 0.7 * toliq:
+        # birlashgan nom/sarlavha butun qatorga yoyilgan bo'lsa (bir xil matn) — bu jadval nomi, ustunlar emas
+        xil = len({str(v).strip() for v in row if not _bosh(v)})
+        if toliq >= max(2, 0.6 * kenglik) and matn >= 0.7 * toliq and xil >= max(2, 0.4 * toliq):
             sarlavha = i
             break
     if sarlavha is None:
         return None
-    # ko'p qatorli sarlavha: keyingi qator ham asosan matn, undan keyingisida raqam bo'lsa
+    # ko'p qatorli sarlavha: keyingi qator ham asosan matn, undan keyingi (bo'sh bo'lmagan) qatorda raqam bo'lsa
     oxirgi = sarlavha
-    while oxirgi + 2 <= o:
-        keyingi = g[oxirgi + 1]
+    while True:
+        k1 = _keyingi_toliq(g, oxirgi + 1, o)
+        k2 = _keyingi_toliq(g, k1 + 1, o) if k1 is not None else None
+        if k1 is None or k2 is None or k1 - oxirgi > 2:
+            break
+        keyingi = g[k1]
         toliq = sum(1 for v in keyingi if not _bosh(v))
         matn = sum(1 for v in keyingi if _matnmi(v))
-        son = sum(1 for v in g[oxirgi + 2] if _sonmi(v))
+        son = sum(1 for v in g[k2] if _sonmi(v))
         if toliq >= 2 and matn >= 0.8 * toliq and son >= 1 and not JAMI_RE.match(str(keyingi[0] or "")):
-            oxirgi += 1
+            oxirgi = k1
         else:
             break
     return sarlavha, oxirgi
@@ -181,7 +206,8 @@ def _ustun_nomlari(g, s, e, kenglik):
             v = "" if _bosh(v) else re.sub(r"\s+", " ", str(v)).strip()
             if v and (not qismlar or qismlar[-1] != v):
                 qismlar.append(v)
-        nomlar.append(" · ".join(qismlar) or f"ustun_{c + 1}")
+        nom = " · ".join(qismlar) or f"ustun_{c + 1}"
+        nomlar.append(nom if len(nom) <= 60 else nom[:57] + "…")
     sanoq = Counter()
     natija = []
     for n in nomlar:
@@ -196,6 +222,12 @@ def _jadvallar(varaq):
     for b, o in _bloklar(g):
         t = _jadval_top(g, b, o)
         if not t:
+            # sarlavhasiz blok oldingi jadvalning davomi (ma'lumot ichidagi bo'sh qatorlar) bo'lishi mumkin
+            if jad:
+                w = max((sum(1 for v in g[i] if not _bosh(v)) for i in range(b, o + 1)), default=0)
+                last = jad[-1]
+                if 2 <= w <= last["kenglik"] + 1 and not any(JAMI_RE.match(str(x)) for x in g[b][:3] if isinstance(x, str)):
+                    last["malumot"] = (last["malumot"][0], o)
             continue
         s, e = t
         kenglik = max(len(g[r]) for r in range(s, o + 1))
@@ -228,6 +260,7 @@ def tuzilma(fayl, namuna=3):
         q.append(f"  kodlash: {varaqlar[0]['kodlash']}")
     if _kengaytma(fayl) in (".xls", ".xlsb", ".ods"):
         q.append("  eslatma: bu formatda faqat qiymatlar o'qiladi (formula va birlashgan kataklar ko'rinmaydi)")
+    korilgan = {}
     for vi, v in enumerate(varaqlar):
         satr = len(v["qiym"])
         ust = max((len(r) for r in v["qiym"]), default=0)
@@ -245,6 +278,14 @@ def tuzilma(fayl, namuna=3):
             jami = [r for r in range(mb, mo + 1) if any(JAMI_RE.match(str(x)) for x in g[r][:3] if isinstance(x, str))]
             if jami:
                 q.append(f"    'Jami' qatorlari: {', '.join(str(r + 1) for r in jami)} — hisobda ikki marta qo'shmang")
+            toliq_q = sum(1 for r in range(mb, mo + 1) if r not in jami and any(not _bosh(x) for x in g[r][1:j["kenglik"]]))
+            q.append(f"    to'ldirilgan qatorlar: {toliq_q}")
+            # ko'p varaqli blankalarda ustunlar takrorlanadi — bir marta to'liq, keyin qisqa
+            kalit = tuple(j["ustunlar"])
+            if kalit in korilgan and len(kalit) > 3:
+                q.append(f"    ustunlari VARAQ {korilgan[kalit]} dagi jadval bilan bir xil ({len(kalit)} ta)")
+                continue
+            korilgan.setdefault(kalit, vi)
             for c, nomi in enumerate(j["ustunlar"]):
                 vals = [g[r][c] for r in range(mb, mo + 1) if c < len(g[r]) and not _bosh(g[r][c]) and r not in jami]
                 f_soni = sum(1 for r in range(mb, mo + 1) if (r, c) in v["formula"] and r not in jami)

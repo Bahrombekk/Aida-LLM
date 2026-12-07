@@ -27,6 +27,12 @@ HARD = re.compile(r"(\d+\s*[-+*/x×÷%^]\s*\d+|hisobla|isbotla|nega |nima uchun|
                   r"agar .+ bo'lsa|qaysi biri|maqulmi|ma'qulmi|to'g'rimi|reja tuz|kod yoz)", re.I)
 # "nechta/qancha" — faqat savolda raqamlar ham bo'lsa (masalan, "10 ta sham ... nechta qoladi?") mantiqiy masala
 COUNT = re.compile(r"(nechta|necha|qancha|qanchasi)", re.I)
+# Fayl yaratish/tahrirlash vazifalari — ko'p qadamli, reja o'ylash kerak
+TASK = re.compile(r"(excel|exsel|eksel|exzel|xlsx|\.xls|\.csv|jadval|shablon|blanka|hisobot|diagramma|"
+                  r"word|docx|pdf|fayl|qilib ber|tayyorlab ber|yaratib ber|to'ldir|to’ldir|joyla)", re.I)
+# Excel/CSV fayllar RAG'ga berilmaydi — inlet ularning yo'lini savolga shu belgi bilan yozadi
+JADVAL_EXT = re.compile(r"\.(xlsx|xlsm|xls|csv|ods)$", re.I)
+JADVAL_BELGI = "[Chatga biriktirilgan jadval fayllari"
 
 
 # O'ylash chegarasiga yetganda model ba'zan fikrlarini va soxta asbob chaqiruvlarini oddiy matn sifatida yozadi
@@ -67,8 +73,13 @@ class Filter:
         text, has_img = _last_user_text(msgs)
         t = text.strip().lower()
         after_tool = bool(msgs) and msgs[-1].get("role") == "tool"
+        # Fayl bilan ko'p qadamli ish (Excel yaratish/tahrirlash): 1024 da reja o'ylash o'rtasida kesilib,
+        # model asbob chaqirish o'rniga "qilyapman, bir necha soniya" deb matn yozib qo'ygan (Excel Data Analysis chati)
+        heavy = JADVAL_BELGI in text or bool(TASK.search(t))
         if after_tool:
-            return None                      # asbob natijasidan keyin — model sozlamasidagi standart (512)
+            return 1024 if heavy else None   # asbob natijasidan keyin — standart (512), fayl ishida ko'proq
+        if heavy:
+            return 3072
         if has_img:
             return 1024                      # rasmdagi masala/jadval ko'pincha murakkab: 512 da o'ylash kesilib, javobga oqqan
         if len(t.split()) <= 4 and CHAT.match(t) and not re.search(r"\d", t):
@@ -94,7 +105,42 @@ class Filter:
                     d["features"]["code_interpreter"] = True
         except Exception:
             pass
+        try:
+            self._jadval_fayllar(body)
+        except Exception:
+            pass
         return body
+
+    def _jadval_fayllar(self, body):
+        """Excel/CSV fayllarni RAG'dan olib tashlaymiz: aks holda Open WebUI ularning 4-8 ta tasodifiy bo'lagini
+        "shu kontekstdan javob ber" shabloni bilan qo'shadi, model esa ma'lumot qo'limda deb o'ylab, faylni kod
+        bilan ochmay, uydirma javob beradi. O'rniga oxirgi savolga fayl yo'lini yozib qo'yamiz."""
+        files = body.get("files")
+        if not isinstance(files, list) or not files:
+            return
+        keep, yollar = [], []
+        for f in files:
+            info = (f.get("file") or f) if isinstance(f, dict) else {}
+            name = info.get("filename") or (f.get("name") if isinstance(f, dict) else "") or \
+                (info.get("meta") or {}).get("name") or ""
+            fid = info.get("id") or (f.get("id") if isinstance(f, dict) else "")
+            if fid and JADVAL_EXT.search(name or ""):
+                yollar.append(f"- {name} → /yuklanganlar/{fid}_{name}")
+            else:
+                keep.append(f)
+        if not yollar:
+            return
+        body["files"] = keep
+        izoh = (f"\n\n{JADVAL_BELGI} (matni kontekstga qo'yilmagan — ichini bilish uchun `execute_code` da "
+                "`from aida_excel import *` bilan och, `tuzilma(...)`):\n" + "\n".join(dict.fromkeys(yollar)))
+        for m in reversed(body.get("messages") or []):
+            if m.get("role") == "user":
+                c = m.get("content")
+                if isinstance(c, list):
+                    c.append({"type": "text", "text": izoh})
+                else:
+                    m["content"] = str(c or "") + izoh
+                break
 
     def _cap_images(self, body):
         """Butun suhbat tarixidagi rasmlar vLLM chegarasidan (--limit-mm-per-prompt) oshmasin:
