@@ -31,7 +31,8 @@ Internetdan qidiradi, Excel/Word/grafik yaratadi, rasmdagi jadvallarni o'qiydi, 
 ```
 Aida-LLM/
 ├── apps/                    Aidaning o'z kodi
-│   ├── bilim/               temir yo'l bilim bazasi xizmati: gibrid qidiruv (qidiruv.py, server.py)
+│   ├── bilim/               temir yo'l bilim bazasi xizmati: gibrid qidiruv (qidiruv.py), kodlar (kod.py),
+│   │                        server.py; lugat/atamalar.md — tekshirilgan kodlar lug'ati
 │   ├── bot/                 Telegram bot (aida_bot.py, Dockerfile)
 │   ├── browser/             brauzer xizmati (Playwright API)
 │   ├── jupyter/             kod bajarish muhiti (Dockerfile)
@@ -55,7 +56,8 @@ Aida-LLM/
 │   ├── deploy.sh            kompyuterdan Spark'ga yetkazish
 │   ├── set-telegram-token.sh
 │   ├── db/                  sanitize_db.py, readonly_role.sql
-│   └── kb/                  bilim bazasi: yukla.py, indeks.py, katalog.py, sinov.py, run.sh
+│   └── kb/                  bilim bazasi: yukla.py, indeks.py, lugat.py, katalog.py, tasdiqla.py,
+│                            sinov.py (qidiruv), agent_sinov.py (uslub va asboblar), run.sh
 ├── eval/
 │   ├── suite/               aida_eval.py (31 savol), compare.py
 │   ├── bench/               tezlik, kesh, MTP o'lchovlari
@@ -129,7 +131,7 @@ Baza to'liq lokal: matn, vektorlar va qidiruv Spark'da, hech narsa tashqariga ch
 | Vektorlar | `Qwen3-Embedding-4B` (2560 o'lcham), `deploy/models/embedding.sh qwen4b` — :8002 |
 | Saqlash | `var/data/bilim/bilim.db` (SQLite + FTS5, 102 MB) va `vektorlar.f16` (358 MB) |
 | Xizmat | `aida-bilim`, :8098 (faqat lokal), qidiruv 0,2–0,3 s |
-| Asbob | `temir_yol_bilimi(savol, toifa)` — Open WebUI'da Aida va Aida Pro'ga biriktirilgan |
+| Asboblar | `temir_yol_bilimi(savol, toifa)` — qidiruv; `kod_izohla(matn)` — kodlarni odam tiliga o'girish; `tuzatish_taklif(...)` — foydalanuvchi tuzatishini saqlash. Open WebUI'da Aida va Aida Pro'ga biriktirilgan |
 | Sinov | 27 savol: qidiruv 26/27, Aida javobi bilan 26/27 (2026-12-07) |
 
 Manbalar: AI Control Plane bilim bazasi (518 hujjat) va muzey avatari bazasi (savol-javoblar va manbalar).
@@ -143,6 +145,48 @@ va **hudud** (UZ, RU, xalqaro) bor — asbob ularni modelga uzatadi, model rasmi
 make bilim-katalog          # var/data/bilim/katalog.csv — hujjatlar ro'yxati (Excel'da ochiladi)
 make bilim-sinov            # 27 savol bilan qidiruvni sinash;  a=--javob — Aida javobi bilan
 make bilim-qur              # manbalardan qayta yig'ish + indeks (o'zgarmagan bo'laklar qayta vektorlanmaydi)
+```
+
+### Temir yo'lchi kabi javob berish
+
+Tizim promptidagi "Temir yo'l mutaxassisi" bo'limi Aida'ning uslubini belgilaydi: rasmiy, aniq; avval javob, keyin
+tushuntirish (nima, kimga tegishli, nimaga javob beradi), oxirida "Asos:" — hujjat nomi va raqami. Parchalarni
+ko'chirmaydi, xulosa chiqaradi; manbalar zid bo'lsa ishonch tartibi bo'yicha tanlaydi va zidlikni ochiq aytadi.
+
+### Kodlarni tushunish (API'ga tayyorgarlik)
+
+Temir yo'l dasturlari ma'lumotni kodlarda beradi. `kod_izohla` ularni `apps/bilim/lugat/atamalar.md` va ESR reyestri
+bo'yicha izohlaydi — hech narsa taxmin qilinmaydi, topilmasa "topildi": false qaytadi:
+
+| Kirish | Natija |
+|---|---|
+| `ПЧ-7`, `PCh-7`, `pch7`, `Andijon masofasi` | Andijon temir yo'l masofasi, «Temiryo'linfratuzilma» AJ filiali (44 ta filial: ПЧ, ЭЧ, ШЧ, МТУ) |
+| `ДСП`, `СЦБ`, `МВПС`, `ГУ-45` … | qisqartma: o'zbekcha, ruscha, inglizcha nomi va izohi (39 ta) |
+| `727809` (yoki 5 xonali `72780`), `Samarqand` | ESR stansiya kodi ↔ stansiya (437 ta; nomlar reyestrda ruscha) |
+| `44499408` | 8 xonali vagon raqami: nazorat raqami tekshiriladi, birinchi raqam bo'yicha vagon turi |
+
+Vagon turi birinchi raqamdan 1520 tarmog'ining umumiy raqamlash tizimi bo'yicha aniqlanadi; bazada faqat
+"4 — platforma" tasdiqlangan, qolganlarini rasmiy hujjat bilan tekshirish kerak. Yangi kod yoki filial —
+`atamalar.md` ga manbasi bilan qo'shiladi, so'ng `make bilim-lugat`.
+
+### O'rganish: tasdiqlangan javoblar
+
+Foydalanuvchi Aida'ni tuzatsa ("yo'q, to'g'risi ..."), Aida `tuzatish_taklif` bilan uni
+`var/data/bilim/tuzatish/takliflar.jsonl` ga yozadi. Tuzatish darhol bazaga kirmaydi — egasi tasdiqlaydi:
+
+```bash
+make bilim-tasdiqla               # kutilayotgan tuzatishlar
+make bilim-tasdiqla a="3 5"       # tasdiqlash (a=--hammasi; rad etish: a="--rad 4")
+make bilim-qur                    # tasdiqlanganlar bazaga qo'shiladi
+```
+
+Tasdiqlangan javob eng ishonchli manba hisoblanadi: qidiruvda ustunlik oladi va boshqa manbalardan ustun turadi.
+Model qayta o'qitilmaydi — faktni qayta o'qitish xatoni ko'paytiradi, tasdiqlangan baza esa tekshirib bo'ladigan
+va tuzatsa bo'ladigan o'rganish.
+
+```bash
+make bilim-sinov                  # qidiruv sinovi (27 savol)
+scripts/kb/run.sh agent_sinov.py  # Aida'ning o'zi: asbob tanlash va javob uslubi (8 holat)
 ```
 
 **Tuzatish.** `katalog.csv` dan kerakli qatorlarni `var/data/bilim/tuzatishlar.csv` ga ko'chirib (`kalit` ustuni

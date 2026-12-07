@@ -171,6 +171,7 @@ services:
     volumes:
       - ${AIDA_ROOT}/apps/bilim:/app:ro
       - ${AIDA_VAR}/data/bilim:/data:ro
+      - ${AIDA_VAR}/data/bilim/tuzatish:/tuzatish
 
   # Telegram bot (o'z agent tsikli). Asboblar va prompt Open WebUI'dagi bilan bir xil fayllardan olinadi.
   # Diqqat: bu fayllar bittalab ulanadi — ular o'zgargach botni qayta yarating (make restart-bot).

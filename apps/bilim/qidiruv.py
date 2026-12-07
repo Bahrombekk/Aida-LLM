@@ -30,6 +30,7 @@ NOYOB_ATAMA = 8         # nechta atama tekshiriladi
 NOYOB_BALL = 0.18       # noyob atama mos kelgandagi ustunlik
 QISQARTMA_CHEGARA = 1000  # shundan ko'p uchrasa — qisqartma emas, oddiy so'z
 ENG_KAM_BALL = 0.25
+TASDIQ_BALL = 0.10      # egasi tasdiqlagan javob mos kelganda qo'shimcha ustunlik
 
 # Qwen3-Embedding savolni ko'rsatma bilan, hujjatni qo'shimchasiz vektorlaydi
 KORSATMA = "Instruct: Berilgan savolga javob beradigan hujjat parchasini top\nQuery: "
@@ -217,6 +218,8 @@ class Baza:
         self.row_faol = np.array([self.hujjat[int(h)]["faol"] for h in self.row_doc], dtype=bool)
         self.toifalar = sorted({h["toifa"] for h in self.hujjat.values() if h["faol"]})
         self.row_toifa = np.array([self.hujjat[int(h)]["toifa"] for h in self.row_doc])
+        # egasi tasdiqlagan javoblar: har qanday toifa filtrida ham qatnashadi va ustunlik oladi
+        self.row_tasdiq = np.array([self.hujjat[int(h)]["ishonch"] == "tasdiqlangan" for h in self.row_doc], dtype=bool)
 
     # ---------------------------------------------------------------- yordamchilar
     def _sql(self, sorov: str, params=()):
@@ -260,7 +263,7 @@ class Baza:
               eng_kam: float = ENG_KAM_BALL, ishonch: str = "") -> dict:
         ruxsat = self.row_faol
         if toifa:
-            ruxsat = ruxsat & (self.row_toifa == toifa)
+            ruxsat = ruxsat & ((self.row_toifa == toifa) | self.row_tasdiq)
         if ishonch:
             keraklilar = set(ishonch.split(","))
             ruxsat = ruxsat & np.array([self.hujjat[int(h)]["ishonch"] in keraklilar for h in self.row_doc])
@@ -332,6 +335,8 @@ class Baza:
                 ball += SOZ_ULUSH * (soz_balli / eng_katta_soz)
             if vrow in noyob_rows:
                 ball += NOYOB_BALL
+            if self.row_tasdiq[vrow]:
+                ball += TASDIQ_BALL
             if terms:
                 body = matnlar.get(int(self.row_id[vrow]), "")
                 mos = sum(1 for t in terms if t in body)

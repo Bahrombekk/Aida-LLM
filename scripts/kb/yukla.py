@@ -60,6 +60,7 @@ TOIFA_IZOH = {
     "umumiy": "Umumiy ma'lumot, tarix",
     "yangiliklar": "Yangiliklar va matbuot xabarlari",
     "muzey": "Temir yo'l muzeyi: eksponatlar, tashrif, savol-javoblar",
+    "tasdiqlangan": "Egasi tekshirib tasdiqlagan javoblar (eng ishonchli)",
 }
 
 RASMIY = re.compile(r"-сон\b|-son\b|O[‘'ʻ]RQ|ЎРҚ|\bPQ-|\bПҚ-|\bPF-|\bПФ-|кодекси|kodeksi|Кодекс|ШНҚ|SHNQ|"
@@ -151,8 +152,6 @@ def tasnifla(eski_toifa: str, sarlavha: str, tur: str, til: str, url: str = ""):
     # sarlavha bo'yicha aniqlashtirish: toifa nomi noto'g'ri tanlangan hujjatlar
     if re.search(r"muzey|eksponat|музей", sarlavha, re.I):
         toifa, ishonch, hudud = "muzey", ("ichki" if ishonch == "boshqa" else ishonch), "UZ"
-    elif re.search(r"atama|lug['‘ʻ]at|glossar|терминолог|terminolog", sarlavha, re.I):
-        toifa = "atamalar"
     elif METRO.search(sarlavha) and toifa != "yangiliklar":
         toifa = "metro"
     elif ishonch == "rasmiy" and toifa in ("tashkilot", "xavfsizlik", "infratuzilma", "atamalar", "yuk-logistika") \
@@ -276,6 +275,23 @@ def main():
         qolda += 1
     if qolda:
         print(f"Qo'lda qo'shilgan: {qolda} hujjat")
+
+    # ---------------------------------------------------------- 3b) egasi tasdiqlagan javoblar (tasdiqla.py)
+    tasdiq = f"{DATA}/tuzatish/tasdiqlangan.csv"
+    if os.path.exists(tasdiq):
+        n = 0
+        for i, r in enumerate(csv.DictReader(open(tasdiq, encoding="utf-8-sig")), 1):
+            savol, javob = (r.get("savol") or "").strip(), (r.get("javob") or "").strip()
+            if not savol or not javob:
+                continue
+            manba = (r.get("manba") or "").strip()
+            matn = f"Savol: {savol}\nTasdiqlangan javob: {javob}" + (f"\nManba: {manba}" if manba else "")
+            # har javob alohida hujjat — qo'shni bo'laklar bir-biriga ulanib ketmasin
+            hujjat_qosh(f"tasdiq:{i}", f"Tasdiqlangan javob: {savol[:120]}", savol, "tasdiq", i, "faq", "tasdiqlangan",
+                        "tasdiqlangan", "tasdiqlangan", "UZ", til_aniqla(matn), len(matn.encode()), r.get("sana") or "",
+                        [(matn, "")])
+            n += 1
+        print(f"Tasdiqlangan javoblar: {n}")
 
     # ---------------------------------------------------------- 4) qo'lda tuzatishlar
     tuz = f"{DATA}/tuzatishlar.csv"
