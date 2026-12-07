@@ -43,6 +43,27 @@ TOOLS = [
 ]
 FUNKS["internetdan_qidirish"] = lambda sorov: json.dumps({"natija": "(sinov: internet o'chirilgan)"})
 
+
+def execute_code(code: str) -> str:
+    """Kodni Jupyter konteynerida bajaradi (Open WebUI'dagi kod bajarish o'rniga). Faqat hostda ishlaydi (docker kerak)."""
+    import subprocess, uuid
+    ws = os.environ.get("AIDA_WORKSPACE", os.path.expanduser("~/aida/data/workspace"))
+    nom = f"_sinov_{uuid.uuid4().hex[:8]}.py"
+    open(f"{ws}/{nom}", "w", encoding="utf-8").write(code)
+    try:
+        p = subprocess.run(["docker", "exec", "-w", "/workspace", "aida-jupyter", "python3", f"/workspace/{nom}"],
+                           capture_output=True, text=True, timeout=180)
+        return (p.stdout + ("\nXATO: " + p.stderr[-1500:] if p.returncode else ""))[-4000:] or "(chiqish yo'q)"
+    finally:
+        os.remove(f"{ws}/{nom}")
+
+
+if os.path.exists("/var/run/docker.sock") and not os.path.exists("/.dockerenv"):
+    FUNKS["execute_code"] = lambda code: execute_code(code)
+    TOOLS.append({"type": "function", "function": {"name": "execute_code",
+                  "description": "Python kodini Jupyter'da bajaradi (pandas, matplotlib, aida_grafik). Natija: stdout.",
+                  "parameters": {"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"]}}})
+
 SAVOLLAR = [
     ["PCh-7 nima va qayerda joylashgan?"],
     ["Yarim vagon nima?"],
@@ -58,6 +79,9 @@ BOT = ("albatta", "ajoyib savol", "umid qilaman", "yordam bera olsam", "savoling
 
 def soro(msgs):
     body = {"model": MODEL, "messages": msgs, "tools": TOOLS, "temperature": 0.3, "max_tokens": 1500}
+    if os.environ.get("AIDA_THINK", "1") == "1":   # Open WebUI'dagi "aida" modeli kabi: o'ylash yoqiq
+        body["chat_template_kwargs"] = {"enable_thinking": True}
+        body["max_tokens"] = 4000
     req = urllib.request.Request(LLM, json.dumps(body).encode(), {"Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=300))["choices"][0]["message"]
 
@@ -71,7 +95,7 @@ def main():
         for savol in navbat:
             msgs.append({"role": "user", "content": savol})
             boshi, chaqiruv = time.monotonic(), []
-            for _ in range(5):
+            for _ in range(8):
                 m = soro(msgs)
                 tc = m.get("tool_calls") or []
                 msgs.append({k: v for k, v in m.items() if k in ("role", "content", "tool_calls") and v is not None})

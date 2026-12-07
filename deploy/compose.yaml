@@ -30,7 +30,10 @@ services:
     cpus: 8
     environment:
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:?scripts/compose.sh orqali ishga tushiring}
+      PYTHONPATH: /opt/aida
+      AIDA_FAYL_URL: http://192.168.8.165:8090
     volumes:
+      - ${AIDA_ROOT}/apps/jupyter:/opt/aida:ro
       - ${AIDA_VAR}/data/workspace:/workspace
       - ${AIDA_VAR}/data/bazalar:/bazalar:ro
       - ${AIDA_VAR}/data/owui/uploads:/yuklanganlar:ro

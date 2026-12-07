@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 from pydantic import BaseModel
 
 SHOTS = "/workspace/fayllar/skrinshot"
-PUBLIC = "http://192.168.136.153:8090/skrinshot"
+PUBLIC = "http://192.168.8.165:8090/skrinshot"
 MAX_TEXT = 12000
 IDLE_SEC = 900  # 15 daqiqa ishlatilmagan sessiya yopiladi
 

@@ -169,6 +169,27 @@ Vagon turi birinchi raqamdan 1520 tarmog'ining umumiy raqamlash tizimi bo'yicha 
 "4 — platforma" tasdiqlangan, qolganlarini rasmiy hujjat bilan tekshirish kerak. Yangi kod yoki filial —
 `atamalar.md` ga manbasi bilan qo'shiladi, so'ng `make bilim-lugat`.
 
+### Rahbarlar uchun hisobot va diagrammalar
+
+Statistika, dinamika, solishtirish yoki "hisobot" so'ralganda Aida shu tartibda javob beradi: **Xulosa** (eng muhim
+raqam va yo'nalish) → **Asosiy ko'rsatkichlar** jadvali → **Diagramma** → **Tahlil** (2–3 band) → **Asos** (manba va yil).
+Raqam ham, yil ham faqat manbadan; manbada yo'q raqamga diagramma chizilmaydi.
+
+Diagrammalar bir xil rasmiy uslubda `apps/jupyter/aida_grafik.py` bilan chiziladi (Jupyter'da `/opt/aida`, PNG
+`var/data/workspace/fayllar/` ga tushadi va chatda `http://192.168.8.165:8090/...` orqali ko'rinadi):
+
+| Funksiya | Qachon |
+|---|---|
+| `kpi([(nom, qiymat, birlik, o'zgarish_%), ...], sarlavha)` | 2–4 ta asosiy raqam (kartochkalar, o'sish/kamayish belgisi bilan) |
+| `chiziq(yillar, {"Nomi": qiymatlar}, sarlavha)` | vaqt bo'yicha o'zgarish; notekis yillar haqiqiy oraliqda, oxirida qiymat va o'zgarish % |
+| `ustun(nomlar, qiymatlar, sarlavha, ajrat=...)` | solishtirish; ko'p yoki uzun nomlarda avtomatik gorizontal |
+| `guruh_ustun(nomlar, {"2023": [...], "2024": [...]}, sarlavha)` | bir necha yil yoki ko'rsatkichni yonma-yon solishtirish |
+| `doira(nomlar, qiymatlar, sarlavha)` | tarkib va ulush (6 tadan ortig'i "Boshqalar"ga) |
+
+Tuzilma va jarayonlar (tashkiliy tuzilma, hujjat aylanishi) mermaid diagrammasi bilan ko'rsatiladi — Open WebUI uni
+chatda chizadi. Fayl serveri faqat mahalliy tarmoqda (192.168.8.165) ochiladi; Tailscale orqali kirilganda diagramma
+rasmlari ko'rinmasligi mumkin.
+
 ### O'rganish: tasdiqlangan javoblar
 
 Foydalanuvchi Aida'ni tuzatsa ("yo'q, to'g'risi ..."), Aida `tuzatish_taklif` bilan uni

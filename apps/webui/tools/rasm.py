@@ -17,7 +17,7 @@ VLLM = "http://127.0.0.1:8000/v1/chat/completions"
 MODEL = "gemma-4-26b"
 UPLOADS = "/app/backend/data/uploads"
 OUT_DIR = "/fayllar"
-PUBLIC = "http://192.168.136.153:8090"
+PUBLIC = "http://192.168.8.165:8090"
 
 PROMPT = """Bu rasmda jadval bor. Jadvaldagi BARCHA ko'rinadigan qatorlarni o'qib, faqat JSON qaytar:
 {"ustunlar": ["...", "..."], "qatorlar": [["...", "..."], ...]}
