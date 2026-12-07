@@ -1,7 +1,7 @@
 # Tajriba: lm_head (chiqish qatlami) BF16 -> FP8 (2026-10-15)
 
 Unsloth NVFP4 checkpoint'ida lm_head embedding bilan bog'langan va BF16 (har tokenda ~1.5 GB o'qish).
-`serving/tools/untie_lmhead_fp8.py` (tenhkspark/gemma4-spark asosida, Apache-2.0) bilan ajratib, FP8 W8A8 qilindi
+`tools/quantize/untie_lmhead_fp8.py` (tenhkspark/gemma4-spark asosida, Apache-2.0) bilan ajratib, FP8 W8A8 qilindi
 (kosinus 0.99965). Diqqat: unsloth config'ida group_1 MoE ekspertlari — yangi guruh bo'sh nom bilan qo'shilishi shart.
 
 | | BF16 | FP8 |

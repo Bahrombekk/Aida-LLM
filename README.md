@@ -26,49 +26,71 @@ Internetdan qidiradi, Excel/Word/grafik yaratadi, rasmdagi jadvallarni o'qiydi, 
                                                         └──────────────────────────────────┘
 ```
 
-## Papkalar
+## Tuzilma
 
-| Papka | Ichida nima bor |
-|---|---|
-| `serving/` | vLLM'da modellarni ishga tushirish: `sarob_vllm.sh` (Gemma, asosiy), `sarob_vllm_pro.sh` (Qwen3.8 Pro), `sarob_vllm_q36.sh` (sinov: Qwen3.6-A3B), `sarob_vllm_ocr.sh` (PaddleOCR-VL, :8002), `restart_kv.sh` (uchala modelni navbat bilan qayta ishga tushiradi). KV-kesh hajmi `--kv-cache-memory-bytes` bilan aniq beriladi (`KV_BYTES` bilan o'zgartiriladi) |
-| `webui/` | Open WebUI konteyneri (`sarob_webui.sh`), Sarob modellarini yaratish (`make_sarob.py`), tizim prompti (`sarob_prompt.md`), asbob/filtr o'rnatuvchilari, logo |
-| `tools/` | Sarob asboblari: internet (qidiruv, sahifa, brauzer, chuqur tadqiqot, GitHub, valyuta, chatdagi fayllar), bazalar, rasmlardan Excel |
-| `filters/` | `filter_tezlik.py` — savol turiga qarab o'ylash chegarasi (32/512/1024), halqadan himoya, aralashgan o'ylashni tozalash; `filter_yengil.py` — "Yengil suhbat" tugmasi |
-| `services/` | Yordamchi xizmatlar: Jupyter, brauzer, SearXNG, harorat kuzatuvi; `start_services.sh` hammasini ishga tushiradi |
-| `bot/` | Telegram bot (`sarob_bot.py`), ishga tushirish va tokenni xavfsiz kiritish skriptlari |
-| `database/` | Bazani maxfiy ustunlarsiz nusxalash (`sanitize_db.py`), PostgreSQL'da faqat-o'qish foydalanuvchisi (`sarob_ro.sql`) |
-| `eval/` | Sinov poligoni (`sarob_eval.py`, 31 savol), tezlik/kesh/MTP/tokenlar o'lchovlari, natijalar |
-| `training/` | O'zbekcha MTP taxminchisini o'qitish rejasi va ma'lumot yuklovchilari (jarayonda) |
-| `docs/research/` | 41 agentlik tadqiqot natijalari va tajriba rejalari |
-| `scripts/deploy.sh` | Loyihani Spark'ga yuborib, hammasini bir buyruq bilan o'rnatadi |
+```
+Sarob-LLM/
+├── apps/                    Sarobning o'z kodi
+│   ├── bot/                 Telegram bot (sarob_bot.py, Dockerfile)
+│   ├── browser/             brauzer xizmati (Playwright API)
+│   ├── jupyter/             kod bajarish muhiti (Dockerfile)
+│   ├── monitoring/          harorat kuzatuvi
+│   └── webui/               Open WebUI ichiga o'rnatiladigan qismlar
+│       ├── tools/           internet.py, baza.py, rasm.py
+│       ├── filters/         tezlik.py (o'ylash chegarasi 32/512/1024), yengil.py ("Yengil suhbat")
+│       ├── prompts/         sarob.md — tizim prompti
+│       ├── install/         install_tool.py, install_filter.py, make_sarob.py
+│       └── branding/        logotip generatori
+├── deploy/                  ishga tushirish
+│   ├── models/              gemma.sh (:8000), qwen.sh (:8001), ocr.sh (:8002), embedding.sh (:8002),
+│   │                        qwen36.sh (sinov), restart-all.sh (navbat bilan qayta ishga tushirish)
+│   ├── services.sh          yordamchi xizmatlar: Ollama, Jupyter, fayllar, SearXNG, brauzer, terminal
+│   ├── webui.sh             Open WebUI konteyneri (:3000)
+│   ├── bot.sh               Telegram bot konteyneri
+│   ├── install-webui.sh     asbob/filtr/modellarni Open WebUI'ga o'rnatish
+│   ├── searxng/             qidiruv tizimi sozlamasi
+│   └── systemd/             sarob-harorat.service
+├── scripts/                 deploy.sh, set-telegram-token.sh, db/ (sanitize_db.py, sarob_ro.sql)
+├── eval/
+│   ├── suite/               sarob_eval.py (31 savol), compare.py
+│   ├── bench/               tezlik, kesh, MTP o'lchovlari
+│   ├── experiments/         bir martalik A/B tajribalar
+│   └── results/             saqlangan natijalar
+├── training/drafter/        o'zbekcha MTP taxminchisini o'qitish
+├── tools/quantize/          lm_head ni FP8 ga o'tkazish
+├── docs/research/           tadqiqot natijalari va tajriba rejalari
+│
+├── runtime/                 git'ga kirmaydi: ma'lumotlar va maxfiy fayllar (faqat Spark'da)
+└── models/                  git'ga kirmaydi: modellar (~/models shu yerga havola)
+```
+
+Model skriptlarida KV-kesh hajmi `--kv-cache-memory-bytes` bilan aniq beriladi (`KV_BYTES` bilan
+o'zgartiriladi): foiz bilan berilganda modellar birga ishga tushsa, hisob adashadi.
 
 ## O'rnatish / yangilash
 
 ```bash
-# kompyuterdan (Git Bash)
-bash scripts/deploy.sh
+# kompyuterdan: avval git push, keyin
+bash scripts/deploy.sh          # Spark'da git pull + Open WebUI asbob/filtr/modellari
+bash scripts/deploy.sh bot      # + Telegram botni qayta qurish
 
-# Spark'da birinchi marta (yordamchi xizmatlar va modellar)
-ssh dasuty@192.168.136.153
+# Spark'da modellar va xizmatlarni (qayta) ishga tushirish
 cd ~/sarob && ./start_services.sh && ./sarob_vllm.sh && ./sarob_vllm_pro.sh && ./sarob_webui.sh
 ```
 
-### Spark'dagi tuzilma
+### Spark'dagi ishchi papka
 
-Spark'da hammasi bitta joyda — `~/Desktop/Sarob-LLM` (`scripts/spark_layout.sh` yig'adi):
+`~/sarob` — `~/Desktop/Sarob-LLM/runtime` ga havola. Ichida:
 
-```
-~/Desktop/Sarob-LLM/
-├── serving/ webui/ tools/ ...   kod (shu repozitoriy, git clone)
-├── runtime/                     ishlab turgan fayllar: bazalar, workspace, bot, o'qitish ma'lumotlari, kalitlar,
-│                                owui-data/ (Open WebUI: suhbatlar, sozlamalar, yuklangan fayllar)
-├── models/                      modellar (~/models shu yerga havola)
-└── logs/                        yuklash loglari
-~/sarob -> ~/Desktop/Sarob-LLM/runtime   (eski yo'llar ishlashda davom etadi)
-```
+- **ma'lumotlar**: `owui-data/` (Open WebUI: suhbatlar, sozlamalar), `terminal-home/`, `bot/data/`,
+  `bazalar/`, `workspace/`, `train/`, `logs/`, `eval_out/`, `backups/`;
+- **maxfiy fayllar** (`.gitignore`): `.jupyter_token`, `.terminal_key`, `.owui_secret`,
+  `bot/.telegram_token`, `pg/*.dsn`;
+- **eski nomdagi havolalar**: `sarob_vllm.sh`, `tool_internet.py` va h.k. — repozitoriydagi fayllarga
+  ishora qiladi (kod nusxasi emas), shuning uchun eski buyruqlar va yo'llar ishlashda davom etadi.
+  Bu fayllarni `runtime/` da emas, repozitoriyda tahrirlang.
 
-Maxfiy fayllar faqat Spark'da turadi va loyihaga kirmaydi (`.gitignore`):
-`~/sarob/.jupyter_token`, `~/sarob/.terminal_key`, `~/sarob/.owui_secret`, `~/sarob/bot/.telegram_token`, `~/sarob/pg/*.dsn`.
+Hali `runtime/` ichida nusxa bo'lib turgan kod: `bot/`, `browser/`, `jupyter/` (Docker qurish papkalari).
 
 ## O'lchangan natijalar (2026-10-13/14)
 
@@ -89,7 +111,7 @@ Maxfiy fayllar faqat Spark'da turadi va loyihaga kirmaydi (`.gitignore`):
 **Topilgan asosiy muammo:** MTP taxminchisi o'zbekchada atigi 10% to'g'ri taxmin qilardi (inglizcha 43%),
 o'zbekcha matn 2× ko'p tokenga bo'linadi → o'zbekcha javob inglizchadan ancha sekin edi.
 
-**Yechim (`training/`):** taxminchi (Gemma 4 assistant, 4 qatlam) 16 400 ta Sarob javobida (80% o'zbekcha)
+**Yechim (`training/drafter/`):** taxminchi (Gemma 4 assistant, 4 qatlam) 16 400 ta Sarob javobida (80% o'zbekcha)
 Gemma taqsimotiga KL-distillatsiya bilan o'qitildi (~15 soat Spark'da). Natija:
 
 | | Oldin | Keyin |

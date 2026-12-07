@@ -11,4 +11,4 @@ directly, in Uzbek.<channel|>" (vLLM ReasoningConfig buni qo'llab-quvvatlaydi; f
 | Faqat `<channel|>` | 6/12 |
 | O'tish iborasi bilan | **0/12** (qayta tekshiruv: 0/16) |
 
-Qo'shimcha: rasmli savollar uchun chegara 512 -> 1024 (filters/filter_tezlik.py).
+Qo'shimcha: rasmli savollar uchun chegara 512 -> 1024 (apps/webui/filters/tezlik.py).
