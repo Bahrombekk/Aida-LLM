@@ -68,7 +68,7 @@ Spark'da hammasi bitta joyda — `~/Desktop/Sarob-LLM` (`scripts/spark_layout.sh
 ```
 
 Maxfiy fayllar faqat Spark'da turadi va loyihaga kirmaydi (`.gitignore`):
-`~/sarob/.jupyter_token`, `~/sarob/.terminal_key`, `~/.owui_secret`, `~/sarob/bot/.telegram_token`, `~/sarob/pg/*.dsn`.
+`~/sarob/.jupyter_token`, `~/sarob/.terminal_key`, `~/sarob/.owui_secret`, `~/sarob/bot/.telegram_token`, `~/sarob/pg/*.dsn`.
 
 ## O'lchangan natijalar (2026-10-13/14)
 

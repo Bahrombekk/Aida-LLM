@@ -19,7 +19,7 @@ docker run -d --name open-webui --restart always \
   -v "$HOME/sarob/pg:/run/sarob_pg:ro" \
   -v "$HOME/sarob/workspace/fayllar:/fayllar" \
   -e PORT=3000 \
-  -e WEBUI_SECRET_KEY="$(cat "$HOME/.owui_secret")" \
+  -e WEBUI_SECRET_KEY="$(cat "$HOME/sarob/.owui_secret")" \
   -e WEBUI_NAME=Sarob \
   -e DEFAULT_LOCALE=uz-UZ \
   -e ENABLE_SIGNUP=false \

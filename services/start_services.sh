@@ -39,7 +39,7 @@ docker run -d --name sarob-browser --restart unless-stopped -p 127.0.0.1:8097:80
 docker rm -f sarob-terminal >/dev/null 2>&1 || true
 docker run -d --name sarob-terminal --restart unless-stopped -p 127.0.0.1:8099:8000 --memory 8g --cpus 8 \
   -e OPEN_TERMINAL_API_KEY="$(cat ~/sarob/.terminal_key)" \
-  -v sarob-terminal-home:/home/user -v ~/sarob/workspace/fayllar:/home/user/fayllar \
+  -v ~/sarob/terminal-home:/home/user -v ~/sarob/workspace/fayllar:/home/user/fayllar \
   ghcr.io/open-webui/open-terminal:latest
 
 # 7) Harorat kuzatuvi (systemd foydalanuvchi xizmati)
