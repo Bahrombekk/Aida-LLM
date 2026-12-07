@@ -14,7 +14,7 @@ docker rm -f open-webui >/dev/null 2>&1
 docker run -d --name open-webui --restart always \
   --network host \
   "${LOGO[@]}" \
-  -v open-webui:/app/backend/data \
+  -v "$HOME/sarob/owui-data:/app/backend/data" \
   -v "$HOME/sarob/bazalar:/bazalar:ro" \
   -v "$HOME/sarob/pg:/run/sarob_pg:ro" \
   -v "$HOME/sarob/workspace/fayllar:/fayllar" \

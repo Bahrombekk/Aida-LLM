@@ -60,8 +60,9 @@ Spark'da hammasi bitta joyda — `~/Desktop/Sarob-LLM` (`scripts/spark_layout.sh
 ```
 ~/Desktop/Sarob-LLM/
 ├── serving/ webui/ tools/ ...   kod (shu repozitoriy, git clone)
-├── runtime/                     ishlab turgan fayllar: bazalar, workspace, bot, o'qitish ma'lumotlari, kalitlar
-├── models -> ~/models           modellar (havola)
+├── runtime/                     ishlab turgan fayllar: bazalar, workspace, bot, o'qitish ma'lumotlari, kalitlar,
+│                                owui-data/ (Open WebUI: suhbatlar, sozlamalar, yuklangan fayllar)
+├── models/                      modellar (~/models shu yerga havola)
 └── logs/                        yuklash loglari
 ~/sarob -> ~/Desktop/Sarob-LLM/runtime   (eski yo'llar ishlashda davom etadi)
 ```

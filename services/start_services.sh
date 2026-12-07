@@ -17,7 +17,7 @@ docker rm -f sarob-jupyter >/dev/null 2>&1 || true
 docker run -d --name sarob-jupyter --restart unless-stopped -p 127.0.0.1:8888:8888 --memory 16g --cpus 8 \
   -e JUPYTER_TOKEN="$(cat ~/sarob/.jupyter_token)" \
   -v ~/sarob/workspace:/workspace -v ~/sarob/bazalar:/bazalar:ro \
-  --mount type=volume,src=open-webui,dst=/yuklanganlar,readonly,volume-subpath=uploads sarob-jupyter
+  -v ~/sarob/owui-data/uploads:/yuklanganlar:ro sarob-jupyter
 
 # 3) Fayllarni yuklab olish serveri — http://192.168.136.153:8090/
 docker rm -f sarob-files >/dev/null 2>&1 || true
