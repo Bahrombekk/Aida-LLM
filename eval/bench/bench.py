@@ -1,7 +1,7 @@
 import json, time, urllib.request
 
 URL = "http://127.0.0.1:8000/v1/chat/completions"
-SYSTEM = open("/home/dasuty/sarob_prompt.md", encoding="utf-8").read()
+SYSTEM = open("/home/dasuty/aida_prompt.md", encoding="utf-8").read()
 QUESTIONS = [
     "O'zingni tanishtir, kimsan va nimalar qila olasan?",
     "Amir Temur haqida 5 jumlada qisqacha ma'lumot ber.",

@@ -1,12 +1,12 @@
 """Javob vaqti qayerga ketadi: prompt (prefill), o'ylash, javob yozish — odatiy savollarda, ishlab chiqarish sozlamalari bilan
-(Sarob tizim prompti + asboblar + filtrdagi o'ylash chegarasi). Ishlatish: python3 latency_breakdown.py
+(Aida tizim prompti + asboblar + filtrdagi o'ylash chegarasi). Ishlatish: python3 latency_breakdown.py
 """
 import importlib.util, json, time, urllib.request
 from pathlib import Path
 
-H = Path.home() / "sarob"
-SYS = (H / "sarob_prompt.md").read_text(encoding="utf-8").replace("{{CURRENT_DATE}}", time.strftime("%Y-%m-%d"))
-TOOLS = json.loads((H / "train" / "sarob_tools.json").read_text(encoding="utf-8"))
+H = Path.home() / "aida"
+SYS = (H / "aida_prompt.md").read_text(encoding="utf-8").replace("{{CURRENT_DATE}}", time.strftime("%Y-%m-%d"))
+TOOLS = json.loads((H / "train" / "aida_tools.json").read_text(encoding="utf-8"))
 spec = importlib.util.spec_from_file_location("ft", H / "filter_tezlik.py")
 ft = importlib.util.module_from_spec(spec); spec.loader.exec_module(ft)
 F = ft.Filter()

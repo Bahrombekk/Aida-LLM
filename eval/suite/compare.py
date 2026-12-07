@@ -1,10 +1,10 @@
-"""Asl Kameralar.xlsx bilan Sarob rasmlardan yaratgan natijani solishtiradi."""
+"""Asl Kameralar.xlsx bilan Aida rasmlardan yaratgan natijani solishtiradi."""
 import re
 import pandas as pd
 
 asl = pd.read_excel("/workspace/_asl_kameralar.xlsx", sheet_name="Kameralar")
 sar = pd.read_excel("/workspace/fayllar/kameralar_sinov.xlsx", sheet_name="Jadval 1")
-print("Sarob ustunlari:", list(sar.columns))
+print("Aida ustunlari:", list(sar.columns))
 sar.columns = ["Holati", "Kamera nomi", "Filial nomi 1", "Filial nomi 2", "Vaqt"][:len(sar.columns)] + list(sar.columns[5:])
 
 
@@ -17,15 +17,15 @@ asl["k"] = asl["Kamera nomi"].map(norm)
 sar["k"] = sar["Kamera nomi"].map(norm)
 asl_set, sar_set = set(asl["k"]), set(sar["k"])
 
-print(f"Asl: {len(asl)} qator ({asl['k'].nunique()} noyob nom) | Sarob: {len(sar)} qator ({sar['k'].nunique()} noyob nom)")
+print(f"Asl: {len(asl)} qator ({asl['k'].nunique()} noyob nom) | Aida: {len(sar)} qator ({sar['k'].nunique()} noyob nom)")
 dup = sar[sar.duplicated("k", keep=False)].sort_values("k")
-print(f"\nSarobdagi takroriy nomlar ({dup['k'].nunique()} ta nom, {len(dup) - dup['k'].nunique()} ortiqcha qator):")
+print(f"\nAidadagi takroriy nomlar ({dup['k'].nunique()} ta nom, {len(dup) - dup['k'].nunique()} ortiqcha qator):")
 print(dup[["Holati", "Kamera nomi", "Vaqt"]].to_string(index=False)[:1500])
 
 missing = sorted(asl_set - sar_set)
 extra = sorted(sar_set - asl_set)
-print(f"\nAslda bor, Sarobda YO'Q ({len(missing)}): {missing}")
-print(f"Sarobda bor, aslda YO'Q ({len(extra)}): {extra}")
+print(f"\nAslda bor, Aidada YO'Q ({len(missing)}): {missing}")
+print(f"Aidada bor, aslda YO'Q ({len(extra)}): {extra}")
 
 m = asl.merge(sar.drop_duplicates("k"), on="k", suffixes=("_asl", "_sar"))
 st_ok = (m["Holati_asl"].map(norm) == m["Holati_sar"].map(norm))

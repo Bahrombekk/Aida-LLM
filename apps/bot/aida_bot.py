@@ -1,8 +1,8 @@
-"""Sarob Telegram boti: Sarob agentiga telefondan ulanish.
+"""Aida Telegram boti: Aida agentiga telefondan ulanish.
 
 - Faqat egasi bilan gaplashadi: birinchi /start yozgan odam egasi bo'ladi (owner.json), keyin bot qulflanadi.
 - Miyasi: vLLM'dagi Gemma 4 (thinking), asboblari Open WebUI'dagi bilan bir xil (internet, bazalar)
-  + kod bajarish Sarobning alohida kompyuterida (Open Terminal) — bot tokeni u yerga hech qachon tushmaydi.
+  + kod bajarish Aidaning alohida kompyuterida (Open Terminal) — bot tokeni u yerga hech qachon tushmaydi.
 - Yaratilgan fayllar (Excel, Word, grafik) Telegramga to'g'ridan-to'g'ri yuboriladi.
 - Rejali vazifalar: har kuni ertalab hisobot va kamera uzilishlari haqida ogohlantirish.
 """
@@ -14,13 +14,13 @@ from telegram.constants import ChatAction
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger("sarob-bot")
+log = logging.getLogger("aida-bot")
 logging.getLogger("httpx").setLevel(logging.WARNING)  # aks holda URL ichidagi bot tokeni logga yoziladi
 
 TOKEN = open("/run/secrets/telegram_token").read().strip()
 TERMINAL_KEY = open("/run/secrets/terminal_key").read().strip()
-LLM_URL = os.environ.get("SAROB_LLM", "http://127.0.0.1:8000/v1/chat/completions")
-LLM_MODEL = os.environ.get("SAROB_MODEL", "gemma-4-26b")
+LLM_URL = os.environ.get("AIDA_LLM", "http://127.0.0.1:8000/v1/chat/completions")
+LLM_MODEL = os.environ.get("AIDA_MODEL", "gemma-4-26b")
 TERMINAL = "http://127.0.0.1:8099"
 FAYLLAR = "/fayllar"                       # = Open Terminal'dagi ~/fayllar = Spark var/data/workspace/fayllar
 STATE = "/data"                            # egasi, suhbat tarixi, kuzatuv holati
@@ -80,9 +80,9 @@ def is_owner(update: Update) -> bool:
 
 # ---------------------------------------------------------------- kod bajarish (Open Terminal)
 def run_python(code: str) -> str:
-    """Kodni Sarobning alohida kompyuterida (Open Terminal) bajaradi."""
+    """Kodni Aidaning alohida kompyuterida (Open Terminal) bajaradi."""
     h = {"Authorization": f"Bearer {TERMINAL_KEY}"}
-    path = f"/home/user/.sarob_run/{uuid.uuid4().hex[:8]}.py"
+    path = f"/home/user/.aida_run/{uuid.uuid4().hex[:8]}.py"
     try:
         requests.post(f"{TERMINAL}/files/write", headers=h, json={"path": path, "content": code}, timeout=20).raise_for_status()
         r = requests.post(f"{TERMINAL}/execute", headers=h, timeout=20,
@@ -130,7 +130,7 @@ TOOLS = [
     spec(DB.bazalar_tuzilishi, "bazalar_tuzilishi", {"baza": S}, []),
     spec(DB.baza_sorov, "baza_sorov", {"baza": S, "sql": S}, ["baza", "sql"]),
     {"type": "function", "function": {"name": "execute_code",
-     "description": "Execute Python code in Sarob's own Linux computer (pandas, openpyxl, xlsxwriter, python-docx, "
+     "description": "Execute Python code in Aida's own Linux computer (pandas, openpyxl, xlsxwriter, python-docx, "
                     "matplotlib, reportlab). Working dir is ~/fayllar: save every file for the user THERE "
                     "(e.g. 'hisobot.xlsx', 'grafik.png') — it is sent to Telegram automatically.",
      "parameters": {"type": "object", "properties": {"code": S}, "required": ["code"]}}},
@@ -150,7 +150,7 @@ TELEGRAM_RULES = """
 
 
 def system_prompt():
-    p = open("/tools/sarob_prompt.md", encoding="utf-8").read()
+    p = open("/tools/aida_prompt.md", encoding="utf-8").read()
     now = dt.datetime.now(TZ)
     p = p.replace("{{CURRENT_DATE}}", now.strftime("%Y-%m-%d")).replace("{{CURRENT_WEEKDAY}}", now.strftime("%A"))
     return p + TELEGRAM_RULES
@@ -299,7 +299,7 @@ async def handle(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
                 ctx.job_queue.run_once(album_done, 3.0, data={"chat_id": chat_id, "key": key}, chat_id=chat_id)
             return
         return await run_and_reply(ctx.bot, chat_id, image_request(chat_id, text, 1))
-    if update.message.document:  # hujjat: Sarob kompyuteriga saqlaymiz
+    if update.message.document:  # hujjat: Aida kompyuteriga saqlaymiz
         d = update.message.document
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", d.file_name or "fayl")
         f = await d.get_file()
@@ -369,7 +369,7 @@ async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         json.dump({"id": u.id, "name": u.full_name, "since": time.time()}, open(f"{STATE}/owner.json", "w"))
         log.info("Egasi belgilandi: %s (%s)", u.full_name, u.id)
         await update.message.reply_text(
-            f"Salom, {u.first_name}! Men Sarobman 🌅\nSiz endi mening egamsiz — boshqa hech kim men bilan gaplasha olmaydi.\n\n"
+            f"Salom, {u.first_name}! Men Aidaman 🌅\nSiz endi mening egamsiz — boshqa hech kim men bilan gaplasha olmaydi.\n\n"
             "Savolingizni yozing, rasm yoki fayl yuboring. Tez-tez kerak bo'ladiganlar pastdagi tugmalarda 👇",
             reply_markup=KEYBOARD)
     elif is_owner(update):
@@ -546,7 +546,7 @@ def main():
     app.add_handler(MessageHandler((filters.TEXT | filters.PHOTO | filters.Document.ALL) & ~filters.COMMAND, handle))
     app.job_queue.run_daily(morning, time=dt.time(8, 30, tzinfo=TZ))
     app.job_queue.run_repeating(watch_cameras, interval=120, first=30)
-    log.info("Sarob boti ishga tushdi")
+    log.info("Aida boti ishga tushdi")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 

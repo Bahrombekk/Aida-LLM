@@ -1,18 +1,18 @@
 #!/bin/bash
 # O'zgarishlarni Spark'ga yetkazadi. Kompyuterdan ishga tushiriladi:  bash scripts/deploy.sh
 # Avval o'zgarishlarni GitHub'ga push qiling — Spark kodni o'sha yerdan oladi (git pull).
-# Spark'da hammasi repozitoriydan ishlaydi (~/Desktop/Sarob-LLM), shuning uchun fayl nusxalash kerak emas.
+# Spark'da hammasi repozitoriydan ishlaydi (~/Desktop/Aida-LLM), shuning uchun fayl nusxalash kerak emas.
 #   bash scripts/deploy.sh          kod + Open WebUI asboblari/filtrlari/modellari
 #   bash scripts/deploy.sh bot      yuqoridagilar + Telegram botni qayta qurish
 # Modellar yoki xizmatlar skripti o'zgargan bo'lsa, ularni Spark'da qo'lda qayta ishga tushiring (README).
 set -e
 HOST=${HOST:-dasuty@spark-b37f.local}
-ROOT='~/Desktop/Sarob-LLM'
+ROOT='~/Desktop/Aida-LLM'
 
 echo "1) Kodni yangilash (git pull)..."
 ssh "$HOST" "cd $ROOT && git pull --ff-only"
 
-echo "2) Open WebUI: asboblar, filtrlar va Sarob modellari..."
+echo "2) Open WebUI: asboblar, filtrlar va Aida modellari..."
 ssh "$HOST" "cd $ROOT && ./deploy/install-webui.sh"
 
 if [ "$1" = bot ]; then

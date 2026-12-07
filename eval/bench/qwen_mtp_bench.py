@@ -1,4 +1,4 @@
-"""Qwen (Sarob Pro) tezligi: har xil matn turida tok/s va MTP taxminlarining qabul qilinishi."""
+"""Qwen (Aida Pro) tezligi: har xil matn turida tok/s va MTP taxminlarining qabul qilinishi."""
 import json, time, urllib.request
 URL = "http://127.0.0.1:8001"
 QS = [("o'zbekcha", "Kichik do'kon uchun oylik foyda-zarar hisobotini Excelda qanday tuzish kerak? Ustunlar va formulalarni batafsil ayt."),

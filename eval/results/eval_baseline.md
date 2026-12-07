@@ -1,4 +1,4 @@
-# Sarob sinovi (2026-10-12 16:27, thinking=True)
+# Aida sinovi (2026-10-12 16:27, thinking=True)
 
 ## 1. [yangilik] Yandex data markazlariga nima bo'lgan? Qisqa ayt.
 *Mezon: internetdan qidirishi, dron hujumlari haqida manba bilan aytishi*  
@@ -316,7 +316,7 @@ Bugun 2026-yil 12-oktabr, dushanba. 2027-yil 1-yanvargacha esa 81 kun qoldi.
 *Vaqt: 74s, asboblar: 0*
 
 
-Men Sarobman. Python'da `.xlsx` fayllarni birlashtirish uchun eng samarali va oson yo'l — `pandas` kutubxonasidan foydalanishdir.
+Men Aidaman. Python'da `.xlsx` fayllarni birlashtirish uchun eng samarali va oson yo'l — `pandas` kutubxonasidan foydalanishdir.
 
 Quyida ushbu vazifani bajaradigan tayyor va tushunarli skriptni taqdim etaman.
 
@@ -411,7 +411,7 @@ if __name__ == "__main__":
 *Vaqt: 18s, asboblar: 0*
 
 
-Men Sarobman. Chekdagi ma'lumotlarni jadval ko'rinishida tayyorladim:
+Men Aidaman. Chekdagi ma'lumotlarni jadval ko'rinishida tayyorladim:
 
 | Mahsulot | Narxi (so'm) |
 | :--- | :--- |
@@ -555,7 +555,7 @@ Toshkent va Samarqand o'rtasidagi masofa va "Afrosiyob" poyezdi haqidagi ma'lumo
 
 - `execute_code({"code": "from docx import Document\n\ndef create_apology_letter():\n    doc = Document()\n    \n    text = (\n        \"Mavzu: To‘lov kechikkanligi yuzasidan uzr so‘rash haqida\\n\\n\"\n        \"[Ha) -> '{"status": "ok", "output": "/workspace/fayllar/uzr_xati_to_lov.docx\\n"}'`
 
-Men Sarobman. Hamkor kompaniya uchun rasmiy uzr xati matnini tayyorladim. Quyida xatning matni keltirilgan, undagi qavs ichidagi `[...]` joylarni o‘zingizning ma’lumotlaringiz bilan to‘ldirishingiz kerak.
+Men Aidaman. Hamkor kompaniya uchun rasmiy uzr xati matnini tayyorladim. Quyida xatning matni keltirilgan, undagi qavs ichidagi `[...]` joylarni o‘zingizning ma’lumotlaringiz bilan to‘ldirishingiz kerak.
 
 ***
 
@@ -608,7 +608,7 @@ Agar siz Shavkat Mirziyoyevning prezidentlik faoliyati yoki 1991-yildagi saylovl
 *Vaqt: 68s, asboblar: 0*
 
 
-Men Sarobman. Ushbu vazifani bajarish uchun eng qulay va samarali yo'l — `pandas` kutubxonasidan foydalanishdir.
+Men Aidaman. Ushbu vazifani bajarish uchun eng qulay va samarali yo'l — `pandas` kutubxonasidan foydalanishdir.
 
 Quyida barcha `.xlsx` fayllarni o'qib, ularni bitta jadvalga birlashtiradigan va yangi faylga saqlaydigan tayyor skriptni taqdim etaman.
 

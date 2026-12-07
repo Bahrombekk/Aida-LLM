@@ -1,7 +1,7 @@
 """Xom datasetlardan taxminchini o'qitish uchun toza so'rovlar to'plamini yasaydi.
 
-Javoblar datasetdan olinmaydi: ularni keyin Sarobning o'zi (Gemma) yozadi. Shuning uchun bu yerda faqat
-so'rovlar sifati muhim: tabiiy o'zbekcha, takrorsiz, shablonlar cheklangan, Sarob ishiga yaqin.
+Javoblar datasetdan olinmaydi: ularni keyin Aidaning o'zi (Gemma) yozadi. Shuning uchun bu yerda faqat
+so'rovlar sifati muhim: tabiiy o'zbekcha, takrorsiz, shablonlar cheklangan, Aida ishiga yaqin.
 
 Natija: /data/prompts.jsonl  ({"id","src","lang","messages",["tools"]})  va  /data/data_report.md
 """
@@ -195,7 +195,7 @@ for m in rp("uz_support.parquet").messages:
     p.add(fill(first(list(m))))
 p.done()
 
-# --- uz_news: maqolalardan Sarobga xos vazifalar (xulosa, faktlar jadvali, sarlavha, savollar, tarjima)
+# --- uz_news: maqolalardan Aidaga xos vazifalar (xulosa, faktlar jadvali, sarlavha, savollar, tarjima)
 JUNK_LINE = re.compile(r"t\.me/|videosharh|obuna bo'ling|^manba:|telegram|instagram|facebook|youtube|^\W*$", re.I)
 TASKS = ["Quyidagi maqolaning qisqacha mazmunini 3-4 gapda yozib ber:\n\n{a}",
          "Ushbu yangilikdagi asosiy faktlarni (kim, nima, qachon, qayerda) jadval ko'rinishida chiqar:\n\n{a}",

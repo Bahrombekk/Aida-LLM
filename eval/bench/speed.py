@@ -1,5 +1,5 @@
-"""Tezlik o'lchovi: haqiqiy Sarob prompti + asboblar bilan birinchi token vaqti (TTFT) va tok/s."""
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
+"""Tezlik o'lchovi: haqiqiy Aida prompti + asboblar bilan birinchi token vaqti (TTFT) va tok/s."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Aida yo'llari
 import json, sys, time, types, urllib.request
 
 URL, MODEL, PROMPT = sys.argv[1], sys.argv[2], sys.argv[3]

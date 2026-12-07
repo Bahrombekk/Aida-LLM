@@ -1,5 +1,5 @@
 """
-title: Bazalar (Sarob)
+title: Bazalar (Aida)
 description: Biznes bazalaridan faqat o'qish rejimida ma'lumot olish (SQL SELECT): SQLite nusxalar va jonli PostgreSQL.
 version: 1.1
 """
@@ -10,8 +10,8 @@ import re
 import sqlite3
 import time
 
-BAZALAR = os.environ.get("SAROB_BAZALAR", "/bazalar")          # SQLite nusxalar: <nom>.db
-ULANISHLAR = os.environ.get("SAROB_ULANISHLAR", "/run/sarob_pg")  # jonli PostgreSQL: <nom>.dsn (faqat o'qish foydalanuvchisi)
+BAZALAR = os.environ.get("AIDA_BAZALAR", "/bazalar")          # SQLite nusxalar: <nom>.db
+ULANISHLAR = os.environ.get("AIDA_ULANISHLAR", "/run/aida_pg")  # jonli PostgreSQL: <nom>.dsn (faqat o'qish foydalanuvchisi)
 MAX_ROWS = 200
 TIMEOUT_SEC = 20
 

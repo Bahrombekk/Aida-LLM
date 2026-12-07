@@ -1,6 +1,6 @@
 #!/bin/bash
 # KV-kesh hajmi aniq bayt bilan beriladi: foiz bilan berilganda yuklanishda uchala model bir vaqtda ishga tushsa, hisob adashardi (2026-11-10: Qwen 6 GB orniga 26.7 GB oldi).
-# Sarob miyasi: Gemma 4 26B-A4B (unsloth NVFP4, Marlin'siz) + MTP spekulyativ dekodlash, vLLM'da
+# Aida miyasi: Gemma 4 26B-A4B (unsloth NVFP4, Marlin'siz) + MTP spekulyativ dekodlash, vLLM'da
 # Taxminchi: o'zbekchaga o'qitilgan (training/), k=2 — o'zbekcha javob 43.8 -> 70.5 tok/s
 # lm_head FP8 (serving/tools/untie_lmhead_fp8.py): +12% — o'zbekcha 69 -> 77 tok/s, sifat takroriy sinovda o'zgarmadi
 # Taxminchi lm_head ham FP8 (serving/tools/drafter_lmhead_fp8.py): +10% — o'zbekcha 77.6 -> 85.2 tok/s (yo'qotishsiz)
@@ -10,11 +10,11 @@ IMAGE=${IMAGE:-vllm/vllm-openai:v0.31.0}
 # O'ylash chegarasi urilganda qo'shiladigan matn. Faqat <channel|> bo'lsa model o'ylashni javob ichida davom ettirardi
 # (sinov: 6/12 javobga oqdi); o'tish iborasi bilan 0/12 (eval/leak_ab.sh).
 REASON_END=${REASON_END:-'\n\nTime is up. I must stop thinking now and write the final answer directly, in Uzbek.<channel|>'}
-docker rm -f sarob-vllm >/dev/null 2>&1
-docker run -d --name sarob-vllm --restart unless-stopped \
+docker rm -f aida-vllm >/dev/null 2>&1
+docker run -d --name aida-vllm --restart unless-stopped \
   --device nvidia.com/gpu=all --ipc host --shm-size 16g \
   --network host \
-  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
+  -v "${AIDA_MODELS:-$HOME/models}:/models:ro" \
   -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   "$IMAGE" \
   --model ${MODEL:-/models/gemma4-26b-nvfp4-lmfp8} \

@@ -1,5 +1,5 @@
 """
-title: Internet (Sarob)
+title: Internet (Aida)
 description: Internetdan qidirish, sahifani ochib o'qish va GitHub repozitoriylarini ko'rish.
 version: 1.0
 """
@@ -11,7 +11,7 @@ import urllib.parse
 import requests
 from bs4 import BeautifulSoup
 
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux aarch64) Sarob/1.0"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux aarch64) Aida/1.0"}
 MAX_CHARS = 15000
 SEARXNG = "http://127.0.0.1:8095/search"
 BRAUZER = "http://127.0.0.1:8097/amal"

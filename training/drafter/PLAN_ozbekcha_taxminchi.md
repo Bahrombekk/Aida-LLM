@@ -1,4 +1,4 @@
-# EXECUTION PLAN: Faster Uzbek decoding for Sarob on DGX Spark (Gemma-4-26B-A4B NVFP4 + MTP)
+# EXECUTION PLAN: Faster Uzbek decoding for Aida on DGX Spark (Gemma-4-26B-A4B NVFP4 + MTP)
 
 **Qisqacha (Uzbek summary):** Google's MTP drafter will be fine-tuned on Uzbek text using a custom PyTorch trainer. The responses come from the vLLM NVFP4 target, and the drafter's inputs (hidden state plus KV) come from the BF16 teacher, which is computed once and cached. The model is then served in vLLM with the same `mtp` method. Goal: Uzbek acceptance rises from 10% to 30–40%, and speed rises from about 35 to about 50–60 tok/s. If this path is blocked, Plan B is an EAGLE-3 drafter.
 
@@ -66,9 +66,9 @@ Why this path:
 3. **`num_speculative_tokens` sweep** (k = 2, 3, 4) on the uz and en sets.
    - At AL 1.40, k=2 may already beat k=4 for Uzbek. Record the best k as the fallback config. It may give 5–15% at no cost.
 
-4. **Apostrophe check.** Find which oʻ/gʻ variant the target emits (ASCII `'`, U+2018/2019, U+02BB). Make the eval prompts match real Sarob user input.
+4. **Apostrophe check.** Find which oʻ/gʻ variant the target emits (ASCII `'`, U+2018/2019, U+02BB). Make the eval prompts match real Aida user input.
 
-5. **Sarob's actual serving settings.** Record temperature, top_p, whether thinking mode is on, whether tool calls are used, and the `--kv-cache-dtype`. Generation in §4 must match them.
+5. **Aida's actual serving settings.** Record temperature, top_p, whether thinking mode is on, whether tool calls are used, and the `--kv-cache-dtype`. Generation in §4 must match them.
 
 **Gate G0:** HF and vLLM agree, so the drafter is the problem. Continue.
 
@@ -77,7 +77,7 @@ Why this path:
 ## 2. Datasets and download commands (about 15 min at 5–8 MB/s)
 
 ```bash
-mkdir -p /data/sarob/{raw,prompts,gen,cache,ckpt,eval} && cd /data/sarob/raw
+mkdir -p /data/aida/{raw,prompts,gen,cache,ckpt,eval} && cd /data/aida/raw
 pip install -U "huggingface_hub[cli]" datasets pyarrow duckdb zstandard fasttext
 # Uzbek instruction prompts (~110 MB)
 hf download behbudiy/alpaca-cleaned-uz        --repo-type dataset --local-dir uz/alpaca
@@ -97,7 +97,7 @@ hf download NousResearch/hermes-function-calling-v1 --repo-type dataset --local-
 # EN/RU replay prompts
 hf download HuggingFaceH4/ultrachat_200k --repo-type dataset --include "data/test_sft*" --local-dir en/ultrachat
 python -c "from datasets import load_dataset as L; ds=L('allenai/WildChat-1M',split='train',streaming=True); \
-import json; f={l:open(f'/data/sarob/raw/{l}.jsonl','w') for l in ['Russian','English','Uzbek']}; n={k:0 for k in f}; \
+import json; f={l:open(f'/data/aida/raw/{l}.jsonl','w') for l in ['Russian','English','Uzbek']}; n={k:0 for k in f}; \
 [ (f[r['language']].write(json.dumps(r['conversation'][0]['content'])+'\n'), n.__setitem__(r['language'],n[r['language']]+1)) \
   for r in ds if r['language'] in f and n[r['language']]<6000 ]"
 # language ID
@@ -159,10 +159,10 @@ vllm bench serve --dataset-name random --random-input-len 200 --random-output-le
 **`gen.py`** (asyncio, `openai.AsyncOpenAI(base_url="http://localhost:8000/v1")`, semaphore 48):
 - For each prompt, call `chat.completions.create(model=..., messages=..., tools=..., max_tokens=1024, ...)`.
 - Sampling mix:
-  - 50% at Sarob's serving settings (for example T=1.0, top_p=0.95)
+  - 50% at Aida's serving settings (for example T=1.0, top_p=0.95)
   - 30% at T=0
   - 20% at T=0.7
-- Use Sarob's thinking-mode setting.
+- Use Aida's thinking-mode setting.
 - Request the token ids. Use `extra_body={"return_token_ids": true}` if 0.31 supports it. Otherwise rebuild them with `tokenizer.apply_chat_template(messages + [assistant], tokenize=True)` and check the round trip on 100 samples.
 - Write JSONL with: id, lang, category, temperature, `prompt_token_ids`, `output_token_ids`, `finish_reason`, and the full text.
 - For tool prompts, run 2 turns: the tool call, then a synthetic tool result, then the final answer.
@@ -306,17 +306,17 @@ loss = Σ_k w_k L_k / Σ w,   w = [1.0, 0.8, 0.64, 0.51];   masked to response t
 
 ## 8. Evaluation and deployment in vLLM 0.31
 
-1. Copy the checkpoint to `/data/models/sarob-mtp-uz-v1/` and mount it into the container.
+1. Copy the checkpoint to `/data/models/aida-mtp-uz-v1/` and mount it into the container.
 2. Start a candidate server on port 8001, or swap the main server during a maintenance window:
    ```
-   --speculative-config '{"method":"mtp","model":"/models/sarob-mtp-uz-v1","num_speculative_tokens":4}'
+   --speculative-config '{"method":"mtp","model":"/models/aida-mtp-uz-v1","num_speculative_tokens":4}'
    ```
 3. Re-run `eval_accept.py` on the uz, en and ru held-out sets, plus the tool-call and JSON subsets, at k = 2, 3 and 4. Compare against `baseline_stock.json`: per-position acceptance, AL and client-side tok/s through the chat template, single-stream and at concurrency 4.
 4. **Quality check.** Speculative decoding is lossless, so this verifies that the setup is correct:
    - At T=0, compare 100 prompts per language from the stock-drafter server and the candidate server. Expect at least 95% identical outputs; the rest should be float nondeterminism with an identical prefix of at least 90%.
    - At serving temperature, compare a small LLM-judge or chrF score against the no-spec outputs. Expect no difference beyond noise.
 5. **Deploy:**
-   - Set `SPEC_MODEL=/models/sarob-mtp-uz-v1` in the compose environment, then `docker compose up -d`.
+   - Set `SPEC_MODEL=/models/aida-mtp-uz-v1` in the compose environment, then `docker compose up -d`.
    - Keep the best k from step 3; k=3 may now be optimal.
    - Watch `/metrics` acceptance for 24 h on real traffic.
 6. **Rollback:** set `SPEC_MODEL=google/gemma-4-26B-A4B-it-assistant` (cached, plus the backup in `/data/models/assistant-stock`) and restart. That takes about 2 min. Keep every checkpoint version with its eval JSON.
@@ -371,7 +371,7 @@ loss = Σ_k w_k L_k / Σ w,   w = [1.0, 0.8, 0.64, 0.51];   masked to response t
 4. **HF MoE forward on GB10/sm_121 is slow** (per-expert loop), making the teacher dump take more than 10 h. Mitigate with grouped-mm experts, less data, or Plan A2.
 5. **The target itself has high entropy on Uzbek**, so its distribution is hard to predict. This caps acceptance; 35% may be out of reach even with a perfect drafter. Expect about 30–45%.
 6. **Forgetting of EN/RU acceptance** from Uzbek-heavy data or unfreezing the lm_head. Mitigate with 25% replay, a low LR, per-language gates and keeping the lm_head frozen.
-7. **Task fragility** (Paudel et al. 2026): gains do not transfer to categories missing from the prompt mix, such as tool calls or long agent turns. The mix must cover real Sarob traffic, including thinking mode if it is used.
+7. **Task fragility** (Paudel et al. 2026): gains do not transfer to categories missing from the prompt mix, such as tool calls or long agent turns. The mix must cover real Aida traffic, including thinking mode if it is used.
 8. **Checkpoint format drift:** wrong key names, an extra `lm_head`, or changed config fields make the vLLM `Gemma4MTP` loader fail or silently mis-share. Diff against the stock header before serving.
 9. **Data artifacts:** chat-template or tool-format mistakes, tokenization off-by-one in retokenized responses, or an apostrophe-variant mismatch between eval prompts and real users.
 10. **Memory and disk on unified memory:** vLLM and the trainer contend for the 121 GiB pool (cap vLLM at 0.45 util). The cache must never go to `/dev/shm`. NVMe space must be checked before the full dump.

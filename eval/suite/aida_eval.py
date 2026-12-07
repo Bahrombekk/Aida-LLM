@@ -1,14 +1,14 @@
-"""Sarob sinov poligoni: savollarni to'liq agent tsiklida (asboblar bilan) ishga tushiradi va natijani yozadi.
+"""Aida sinov poligoni: savollarni to'liq agent tsiklida (asboblar bilan) ishga tushiradi va natijani yozadi.
 
-Ishlatish (Spark'da): python3 sarob_eval.py [natija.md] [thinking=0|1] [savol_raqamlari...]
+Ishlatish (Spark'da): python3 aida_eval.py [natija.md] [thinking=0|1] [savol_raqamlari...]
 """
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Aida yo'llari
 import base64, json, os, subprocess, sys, time, types, urllib.request, uuid
 from concurrent.futures import ThreadPoolExecutor
 
 HOME = os.path.expanduser("~")
-VLLM = os.environ.get("SAROB_URL", "http://127.0.0.1:8000/v1/chat/completions")
-MODEL = os.environ.get("SAROB_MODEL", "gemma-4-26b")
+VLLM = os.environ.get("AIDA_URL", "http://127.0.0.1:8000/v1/chat/completions")
+MODEL = os.environ.get("AIDA_MODEL", "gemma-4-26b")
 OUT = sys.argv[1] if len(sys.argv) > 1 else f"{EVAL_OUT}/eval_natija.md"
 THINK = len(sys.argv) > 2 and sys.argv[2] == "1"
 ONLY = {int(x) for x in sys.argv[3:]}
@@ -17,17 +17,17 @@ ONLY = {int(x) for x in sys.argv[3:]}
 mod = types.ModuleType("tool_internet")
 exec(open(f"{TOOLS_DIR}/internet.py", encoding="utf-8").read(), mod.__dict__)
 NET = mod.Tools()
-os.environ.setdefault("SAROB_BAZALAR", BAZALAR)
+os.environ.setdefault("AIDA_BAZALAR", BAZALAR)
 bmod = types.ModuleType("tool_baza")
 exec(open(f"{TOOLS_DIR}/baza.py", encoding="utf-8").read(), bmod.__dict__)
 DB = bmod.Tools()
 
 
 FILT = None
-if os.environ.get("SAROB_FILTER"):
+if os.environ.get("AIDA_FILTER"):
     fmod = types.ModuleType("filter_tezlik")
     exec(open(f"{FILTERS_DIR}/tezlik.py", encoding="utf-8").read(), fmod.__dict__)
-    fmod.DEFAULT_BUDGET = int(os.environ.get("SAROB_DEFAULT", fmod.DEFAULT_BUDGET))
+    fmod.DEFAULT_BUDGET = int(os.environ.get("AIDA_DEFAULT", fmod.DEFAULT_BUDGET))
     FILT = fmod.Filter()
 
 
@@ -37,7 +37,7 @@ def execute_code(code: str) -> str:
     path = f"{WORKSPACE}/{name}"
     open(path, "w", encoding="utf-8").write(code)
     try:
-        p = subprocess.run(["docker", "exec", "-w", "/workspace", "sarob-jupyter", "python3", f"/workspace/{name}"],
+        p = subprocess.run(["docker", "exec", "-w", "/workspace", "aida-jupyter", "python3", f"/workspace/{name}"],
                            capture_output=True, text=True, timeout=120)
         out = (p.stdout + ("\nSTDERR:\n" + p.stderr if p.returncode else ""))[-6000:]
         return json.dumps({"status": "ok" if p.returncode == 0 else "error", "output": out}, ensure_ascii=False)
@@ -89,7 +89,7 @@ TOOLS = [
 
 def system_prompt():
     t = time.localtime()
-    return (open(os.environ.get("SAROB_PROMPT", PROMPT), encoding="utf-8").read()
+    return (open(os.environ.get("AIDA_PROMPT", PROMPT), encoding="utf-8").read()
             .replace("{{CURRENT_DATE}}", time.strftime("%Y-%m-%d", t))
             .replace("{{CURRENT_WEEKDAY}}", time.strftime("%A", t))
             .replace("{{CURRENT_TIME}}", time.strftime("%H:%M", t)))
@@ -203,10 +203,10 @@ def run(idx, cat, q):
         body = {"model": MODEL, "messages": msgs, "tools": TOOLS, "temperature": 0.3, "max_tokens": 4096}
         if THINK:
             body["chat_template_kwargs"] = {"enable_thinking": True}
-            if os.environ.get("SAROB_BUDGET"):
-                body["thinking_token_budget"] = int(os.environ["SAROB_BUDGET"])
-            elif os.environ.get("SAROB_FILTER"):
-                # ishlab chiqarishdagidek: chegarani tezlik filtri tanlaydi (SAROB_DEFAULT — oddiy savollar chegarasi)
+            if os.environ.get("AIDA_BUDGET"):
+                body["thinking_token_budget"] = int(os.environ["AIDA_BUDGET"])
+            elif os.environ.get("AIDA_FILTER"):
+                # ishlab chiqarishdagidek: chegarani tezlik filtri tanlaydi (AIDA_DEFAULT — oddiy savollar chegarasi)
                 FILT.request(body)
         req = urllib.request.Request(VLLM, json.dumps(body).encode(), {"Content-Type": "application/json"})
         try:
@@ -242,7 +242,7 @@ jobs = [(i, c, q) for i, (c, q, _) in enumerate(TESTS, 1) if not ONLY or i in ON
 with ThreadPoolExecutor(4) as ex:
     results = sorted(ex.map(lambda a: run(*a), jobs))
 with open(OUT, "w", encoding="utf-8") as f:
-    f.write(f"# Sarob sinovi ({time.strftime('%Y-%m-%d %H:%M')}, thinking={THINK})\n\n")
+    f.write(f"# Aida sinovi ({time.strftime('%Y-%m-%d %H:%M')}, thinking={THINK})\n\n")
     for idx, cat, q, log, ans, dt in results:
         f.write(f"## {idx}. [{cat}] {q}\n*Mezon: {TESTS[idx-1][2]}*  \n*Vaqt: {dt:.0f}s, asboblar: {len(log)}*\n\n")
         for l in log:

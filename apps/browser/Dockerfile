@@ -1,4 +1,4 @@
-FROM sarob-jupyter
+FROM aida-jupyter
 USER root
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/pw
 RUN pip install --no-cache-dir playwright fastapi uvicorn && playwright install --with-deps chromium && chmod -R a+rx /opt/pw

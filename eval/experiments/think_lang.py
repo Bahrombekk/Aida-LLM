@@ -1,5 +1,5 @@
 """O'ylash tili: o'zbekcha vs inglizcha — tezlik, o'ylash tokenlari va to'g'rilik."""
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Aida yo'llari
 import json, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 

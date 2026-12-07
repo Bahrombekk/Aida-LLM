@@ -1,9 +1,9 @@
 #!/bin/bash
 # Tajriba C: qisqa qoralama o'ylash, lekin majburiy 3 qadam (maqsad, asbob kerakmi, tekshiruv).
 . "$(dirname "$(readlink -f "$0")")/../../scripts/env.sh"
-mkdir -p "$SAROB_VAR/eval_out" && cd "$SAROB_VAR/eval_out"
+mkdir -p "$AIDA_VAR/eval_out" && cd "$AIDA_VAR/eval_out"
 python3 - <<'PY'
-import os; p = open(os.environ["SAROB_ROOT"] + "/apps/webui/prompts/sarob.md", encoding="utf-8").read()
+import os; p = open(os.environ["AIDA_ROOT"] + "/apps/webui/prompts/aida.md", encoding="utf-8").read()
 old = [l for l in p.split("\n") if l.startswith("- Ichki fikrlashni (thinking)")][0]
 new = ("- Ichki fikrlashni (thinking) ingliz tilida, QISQA QORALAMA ko'rinishida yurit (to'liq gaplar, kirish so'zlari, "
        "savolni qayta aytish va javob matnini oldindan yozish yo'q), lekin uni O'TKAZIB YUBORMA. Har doim 3 qadam: "
@@ -11,9 +11,9 @@ new = ("- Ichki fikrlashni (thinking) ingliz tilida, QISQA QORALAMA ko'rinishida
        "ALBATTA chaqir (ko'z bilan hisoblama, xotiradan aytma); 3) javobni tekshir (raqamlar, tartib, kod sintaksisi). "
        "Oddiy savolda bu 2-4 qator, murakkabida ~15 qatordan oshmasin. YAKUNIY JAVOB doim o'zbek tilida (lotin yozuvida). "
        "Salom, rahmat, tarjima, ta'rif kabi oddiy savolga asbobsiz darhol qisqa javob ber.")
-open("/tmp/sarob_prompt_c.md", "w", encoding="utf-8").write(p.replace(old, new))
+open("/tmp/aida_prompt_c.md", "w", encoding="utf-8").write(p.replace(old, new))
 PY
-SAROB_BUDGET=1024 SAROB_PROMPT=/tmp/sarob_prompt_c.md "$SAROB_VAR/venv/bin/python" "$SAROB_ROOT/eval/suite/sarob_eval.py" eval_think_c.md 1 > /tmp/think_c.log 2>&1
+AIDA_BUDGET=1024 AIDA_PROMPT=/tmp/aida_prompt_c.md "$AIDA_VAR/venv/bin/python" "$AIDA_ROOT/eval/suite/aida_eval.py" eval_think_c.md 1 > /tmp/think_c.log 2>&1
 python3 - <<'PY'
 import re
 t = open("eval_think_c.md", encoding="utf-8").read()

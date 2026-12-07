@@ -1,4 +1,4 @@
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Aida yo'llari
 import json, time, urllib.request
 
 SYS = open(PROMPT).read().replace("{{CURRENT_DATE}}", "2026-10-13") \

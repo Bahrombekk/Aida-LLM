@@ -1,7 +1,7 @@
-"""Sarob Tez uchun: o'ylashsiz va qisqa o'ylash bilan tuzoq savollar sifati va tezligi."""
+"""Aida Tez uchun: o'ylashsiz va qisqa o'ylash bilan tuzoq savollar sifati va tezligi."""
 import json, time, urllib.request
 
-TEZ = ("Sening isming Sarob. Sen egangning shaxsiy yordamchisisan va uning DGX Spark serverida lokal ishlaysan. "
+TEZ = ("Sening isming Aida. Sen egangning shaxsiy yordamchisisan va uning DGX Spark serverida lokal ishlaysan. "
        "Bugun: 2026-10-13. Doim o'zbek tilida (lotin yozuvida), qisqa va aniq javob ber.")
 QS = [
     ("moyka", "senga savol men moshinamni moyka qilmoqchima moyka uyimdan 500 m uzoqlikda shunga moykaga piyoda borganim maqulmi yokiy moshinada",

@@ -2,11 +2,11 @@
 # Sinov: Qwen3.6-35B-A3B (NVFP4, MoE) + MTP. Port: 8002 (faqat lokal)
 IMAGE=${IMAGE:-vllm/vllm-openai:v0.31.0}
 SPEC=${SPEC:-'{"method":"mtp","num_speculative_tokens":3}'}
-docker rm -f sarob-vllm-q36 >/dev/null 2>&1
-docker run -d --name sarob-vllm-q36 --restart unless-stopped \
+docker rm -f aida-vllm-q36 >/dev/null 2>&1
+docker run -d --name aida-vllm-q36 --restart unless-stopped \
   --device nvidia.com/gpu=all --ipc host --shm-size 16g \
   --network host \
-  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
+  -v "${AIDA_MODELS:-$HOME/models}:/models:ro" \
   -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   "$IMAGE" \
   --model /models/qwen36-35b-a3b-nvfp4 \

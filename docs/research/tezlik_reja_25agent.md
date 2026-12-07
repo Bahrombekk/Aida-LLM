@@ -1,10 +1,10 @@
-# Sarob latency and quality experiment plan (one DGX Spark, serial execution)
+# Aida latency and quality experiment plan (one DGX Spark, serial execution)
 
 **Ranking rule:** experiments are ordered by expected gain divided by (effort × risk). Run them top to bottom. Change one thing per restart and keep a change only if it passes its gate.
 
 **Standard measurements, referred to by name below**
 - **SPEED**: the existing speed benchmark. TTFT p50 and decode tok/s on the 4 Uzbek prompts, 3 runs each, temperature 0.
-- **EVAL**: the 30-test Uzbek agent eval, run through the Open WebUI `/api/chat/completions` endpoint with the Sarob model id, so the tools, system prompt and thinking budgets are all included. Record the score, the tool-call rate on fact questions, invented numbers, loops (any 8-gram repeated 3 or more times), share of Cyrillic characters, thinking tokens, and p50/p90 wall time.
+- **EVAL**: the 30-test Uzbek agent eval, run through the Open WebUI `/api/chat/completions` endpoint with the Aida model id, so the tools, system prompt and thinking budgets are all included. Record the score, the tool-call rate on fact questions, invented numbers, loops (any 8-gram repeated 3 or more times), share of Cyrillic characters, thinking tokens, and p50/p90 wall time.
 - **PC**: prefix-cache delta. Run `curl -s localhost:8000/metrics | grep -E 'vllm:(prefix_cache_(queries|hits)|prompt_tokens)'` before and after a test turn, and report Δhits/Δqueries.
 - **ACC**: speculative-decoding acceptance. Mean acceptance length = 1 + Δaccepted/Δdrafts, from the `vllm:spec_decode_num_*` counters.
 - **MEM**: `grep MemAvailable /proc/meminfo` with every service running. This must stay at 15 GiB or more.
@@ -34,9 +34,9 @@
 
 ### A1. Remove the things that break the prefix cache (biggest latency lever for multi-turn chats)
 Apply the four changes separately, measuring PC and follow-up TTFT after each one.
-- **a) Time variables.** Run `grep -o '{{[A-Z_]*}}'` on the Sarob, Sarob Tez and Pro system prompts. Replace `{{CURRENT_TIME}}` or `{{CURRENT_DATETIME}}` with `{{CURRENT_DATE}} {{CURRENT_WEEKDAY}}`. These two variables render with seconds, so every request is a full cache miss.
+- **a) Time variables.** Run `grep -o '{{[A-Z_]*}}'` on the Aida, Aida Tez and Pro system prompts. Replace `{{CURRENT_TIME}}` or `{{CURRENT_DATETIME}}` with `{{CURRENT_DATE}} {{CURRENT_WEEKDAY}}`. These two variables render with seconds, so every request is a full cache miss.
 - **b) Memory system context.** Set env `ENABLE_MEMORY_SYSTEM_CONTEXT=false` and also turn off Admin › Settings › General › Memory System Context, because the value stored in the DB wins over env. Keep `ENABLE_MEMORIES=true` so the memory tools still work. Copy the 5-10 most stable user facts into the system prompt, plus the line: "Foydalanuvchi haqida savol bo'lsa avval xotira vositasini chaqir." If you want automatic memory back later, see B3.
-- **c) Citations.** In Admin › Models › Sarob, Sarob Tez and Pro › Capabilities, untick Citations. Add "Manbalarni URL bilan keltir" to the static prompt.
+- **c) Citations.** In Admin › Models › Aida, Aida Tez and Pro › Capabilities, untick Citations. Add "Manbalarni URL bilan keltir" to the static prompt.
   - This only helps if your custom tools emit source events. If PC does not change, revert.
 - **d) Open Terminal connection.** Set `working_directory_context=false`. Set `user_shell_tools` to a non-auto option only if the UI offers one. Keep the enabled tool set identical across chats. Keep `RAG_SYSTEM_CONTEXT=False`.
 - **Measure:** a chat of about 10k tokens (1 web search plus 2 screenshots) followed by 3 short follow-ups. Record PC and TTFT for each turn.
@@ -54,7 +54,7 @@ Apply the four changes separately, measuring PC and follow-up TTFT after each on
 
 ### A3. Runaway-generation guard
 - **Change:**
-  - In Sarob and Sarob Tez › Advanced Params › Custom, add `repetition_detection = {"max_pattern_size":64,"min_pattern_size":8,"min_count":4}`. Leave it off the Excel/table path, or use `min_count` 6 there.
+  - In Aida and Aida Tez › Advanced Params › Custom, add `repetition_detection = {"max_pattern_size":64,"min_pattern_size":8,"min_count":4}`. Leave it off the Excel/table path, or use `min_count` 6 there.
   - Set env `CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS=10`.
 - **Measure:**
   - One curl request with a known looping prompt and `max_tokens` 4000, with and without the field. The response must not be HTTP 400 when MTP is on.
@@ -116,7 +116,7 @@ Apply the four changes separately, measuring PC and follow-up TTFT after each on
 - **Rollback:** revert the env.
 
 ### A10. Pro answer-language rule
-- **Change:** add one line to the Sarob Pro system prompt: "Reason internally in English. Write the final answer only in Uzbek (Latin script); keep numbers, names, code unchanged."
+- **Change:** add one line to the Aida Pro system prompt: "Reason internally in English. Write the final answer only in Uzbek (Latin script); keep numbers, names, code unchanged."
 - **Measure:** EVAL on Pro, Cyrillic %, share of English words, thinking tokens.
 - **Success:** quality the same or better and no English leakage. The saving in thinking tokens may be close to zero.
 - **Rollback:** remove the line.
@@ -294,9 +294,9 @@ Run this only if B1 stays below about 65 tok/s at 8k context, or as a direct A/B
 - **Success:** at least 15% better than the B1 winner, EVAL equal, MEM at 15 GiB or more. Realistic expectation: 65-85 tok/s, not 108.
 - **Rollback:** go back to the B1 container.
 
-### C2. "Sarob Auto" router and the `ask_pro` tool
+### C2. "Aida Auto" router and the `ask_pro` tool
 - **Change:**
-  - Create a workspace model "Sarob Auto" with native function calling, vision, and all tools.
+  - Create a workspace model "Aida Auto" with native function calling, vision, and all tools.
   - Attach an inlet filter that rewrites `body["model"]`. Pin Open WebUI to 0.12.0, fall back to the original model in `try/except`, and validate target ids.
   - Fast and think tiers stay on **one** target model with the identical prompt and tools; only the B2 budget changes.
   - Pro is selected only on hard or code keywords in chats under about 4k tokens, and stays sticky for the rest of the chat.
@@ -309,8 +309,8 @@ Run this only if B1 stays below about 65 tok/s at 8k context, or as a direct A/B
   - Router overhead under 50 ms.
   - 20 prompts (8 trivial, 6 factual, 6 trick), plus PC across tiers.
   - 6 hard prompts, plus 5 easy prompts where `ask_pro` must not be called.
-- **Success:** trivial-question median down 50% or more, trick accuracy above Sarob's.
-- **Rollback:** go back to using "Sarob" directly.
+- **Success:** trivial-question median down 50% or more, trick accuracy above Aida's.
+- **Rollback:** go back to using "Aida" directly.
 
 ### C3. Qwen3.6-35B-A3B as the "Tez" tier (already downloaded)
 - **Change:** stop :8001 and serve Qwen3.6 there at util 0.28 with `--moe-backend` auto or `flashinfer_cutlass`, CUDA graphs on.
@@ -323,7 +323,7 @@ Run this only if B1 stays below about 65 tok/s at 8k context, or as a direct A/B
 - **Rollback:** restart Qwen3.8 on :8001.
 
 ### C4. RedHat all-linear NVFP4 (`RedHatAI/gemma-4-26B-A4B-it-NVFP4`)
-- Run only after B1 and C1. Candidate for Sarob Tez only.
+- Run only after B1 and C1. Candidate for Aida Tez only.
 - **Success:** at least 15% faster than the main model's winner with **zero** regressions in EVAL and 10 trick questions. The FP4 penalty on Uzbek is a known risk.
 
 ### C5. DFlash2 for Pro
@@ -379,7 +379,7 @@ Run this only if B1 stays below about 65 tok/s at 8k context, or as a direct A/B
 | `--prefix-cache-retention-interval` CLI flag and `--log-stats` | Not valid flags. Retention is set through the `VLLM_PREFIX_CACHE_RETENTION_INTERVAL` env var; leave it at its default. Stats logging is on by default. |
 | Toggling `enable_thinking` per request or turn in the main chat | Changes the first tokens of the prompt and invalidates the whole cached prefix. Use `thinking_token_budget` instead. It also risks tool calls leaking into text (vLLM #39043). |
 | `tool_choice="required"` | Open WebUI reuses `form_data` in every loop round, so the model could never give a final answer. In vLLM it also goes through guided JSON instead of the gemma4 parser. |
-| Switching between the Sarob and Sarob Tez workspace models within a chat | Different system prompts or tools invalidate the cache. Vary only the budget on one model. |
+| Switching between the Aida and Aida Tez workspace models within a chat | Different system prompts or tools invalidate the cache. Vary only the budget on one model. |
 | Pipe or manifold router, Arena models, vLLM Semantic Router (vllm-sr) | Pipes lose Model controls and tool-loop behaviour. Arena picks at random. vllm-sr adds Envoy and BERT classifiers with no arm64/GB10 data. |
 | `repetition_penalty` above 1.0 for Gemma (including the suggested 1.05) | Penalizes Uzbek suffix tokens and tool-call syntax. Use `repetition_detection` (A3) instead. |
 | Raising `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE`, more Uvicorn workers, Redis | High-concurrency settings. For one user they only make streaming jerkier. |

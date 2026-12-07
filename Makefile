@@ -1,4 +1,4 @@
-# Sarob — kundalik buyruqlar. Spark'da repozitoriy ildizidan: make <buyruq>
+# Aida — kundalik buyruqlar. Spark'da repozitoriy ildizidan: make <buyruq>
 .PHONY: help up down ps logs restart-bot install-webui models models-ocr
 help:            ## buyruqlar ro'yxati
 	@grep -E "^[a-z-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/" | expand -t 18
@@ -12,7 +12,7 @@ logs:            ## loglar (masalan: make logs s=bot)
 	scripts/compose.sh logs -f --tail 100 $(s)
 restart-bot:     ## botni qayta yaratish (asbob yoki prompt o'zgarganda)
 	scripts/compose.sh up -d --force-recreate bot
-install-webui:   ## asbob, filtr va Sarob modellarini Open WebUI'ga o'rnatish
+install-webui:   ## asbob, filtr va Aida modellarini Open WebUI'ga o'rnatish
 	deploy/install-webui.sh
 models:          ## Qwen va Gemma'ni navbat bilan qayta ishga tushirish (3-5 daqiqadan)
 	deploy/models/restart-all.sh

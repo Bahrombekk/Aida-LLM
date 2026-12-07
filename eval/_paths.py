@@ -3,9 +3,9 @@
 """
 import os, pathlib
 
-ROOT = os.environ.get("SAROB_ROOT") or str(pathlib.Path(__file__).resolve().parents[1])
-VAR = os.environ.get("SAROB_VAR") or f"{ROOT}/var"
-PROMPT = f"{ROOT}/apps/webui/prompts/sarob.md"
+ROOT = os.environ.get("AIDA_ROOT") or str(pathlib.Path(__file__).resolve().parents[1])
+VAR = os.environ.get("AIDA_VAR") or f"{ROOT}/var"
+PROMPT = f"{ROOT}/apps/webui/prompts/aida.md"
 TOOLS_DIR = f"{ROOT}/apps/webui/tools"
 FILTERS_DIR = f"{ROOT}/apps/webui/filters"
 WORKSPACE = f"{VAR}/data/workspace"

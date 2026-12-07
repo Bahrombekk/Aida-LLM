@@ -1,4 +1,4 @@
-"""Sarob filtrini Open WebUI'ga o'rnatadi: install_filter.py <fayl.py> <id> <nomi>"""
+"""Aida filtrini Open WebUI'ga o'rnatadi: install_filter.py <fayl.py> <id> <nomi>"""
 import json, sqlite3, sys, time
 
 fid, name = sys.argv[2], sys.argv[3]

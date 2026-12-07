@@ -1,5 +1,5 @@
 """Prefix kesh ishlayaptimi? Bir xil uzun promptni bir necha marta yuborib, keshdan olingan tokenlarni o'lchaydi."""
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Aida yo'llari
 import json, sys, time, urllib.request
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"

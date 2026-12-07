@@ -1,13 +1,13 @@
 #!/bin/bash
 # KV-kesh hajmi aniq bayt bilan beriladi: foiz bilan berilganda yuklanishda uchala model bir vaqtda ishga tushsa, hisob adashardi (2026-11-10: Qwen 6 GB orniga 26.7 GB oldi).
-# Sarob Pro miyasi: Qwen3.8 27B (NVFP4) + MTP, vLLM'da. Port: 8001 (faqat lokal)
+# Aida Pro miyasi: Qwen3.8 27B (NVFP4) + MTP, vLLM'da. Port: 8001 (faqat lokal)
 IMAGE=${IMAGE:-vllm/vllm-openai:v0.31.0}
 SPEC=${SPEC:-'{"method":"mtp","num_speculative_tokens":3}'}
-docker rm -f sarob-vllm-pro >/dev/null 2>&1
-docker run -d --name sarob-vllm-pro --restart unless-stopped \
+docker rm -f aida-vllm-pro >/dev/null 2>&1
+docker run -d --name aida-vllm-pro --restart unless-stopped \
   --device nvidia.com/gpu=all --ipc host --shm-size 16g \
   --network host \
-  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
+  -v "${AIDA_MODELS:-$HOME/models}:/models:ro" \
   -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   "$IMAGE" \
   --model /models/qwen38-27b-nvfp4 \

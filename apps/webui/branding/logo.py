@@ -1,4 +1,4 @@
-"""Sarob logosi: sahro ufqidagi quyosh va sarob (havo titrashi) to'lqinlari."""
+"""Aida logosi: sahro ufqidagi quyosh va sarob (havo titrashi) to'lqinlari."""
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -37,7 +37,7 @@ def draw_logo(bg_dark=True):
     img = Image.alpha_composite(img, Image.composite(glow, Image.new("RGBA", (S, S)), mask))
     img = Image.alpha_composite(img, Image.composite(sun, Image.new("RGBA", (S, S)), mask))
 
-    # Sarob to'lqinlari: ufq ostida titrayotgan chiziqlar (aks)
+    # Sarob (havo titrashi) to'lqinlari: ufq ostida titrayotgan chiziqlar (aks)
     d = ImageDraw.Draw(img)
     waves = [(0.62, 0.62, 30), (0.70, 0.50, 26), (0.78, 0.36, 22), (0.86, 0.22, 18)]
     for i, (yy, width, thick) in enumerate(waves):

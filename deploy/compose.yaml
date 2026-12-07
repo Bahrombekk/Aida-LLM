@@ -1,13 +1,13 @@
-# Sarobning yordamchi xizmatlari, Open WebUI va Telegram bot.
+# Aidaning yordamchi xizmatlari, Open WebUI va Telegram bot.
 # Ishga tushirish:  scripts/compose.sh up -d      (yoki: make up)
 # Modellar (vLLM) bu yerda emas — deploy/models/*.sh: ular sinovlarda muhit o'zgaruvchilari bilan qayta sozlanadi.
 # Yo'llar scripts/env.sh dan, maxfiy kalitlar var/secrets/ dagi fayllardan keladi (scripts/compose.sh o'qiydi).
-name: sarob
+name: aida
 
 services:
   # bge-m3 embedding uchun (tizimdagi Ollama buzilgani sababli alohida), port 11435
   ollama:
-    container_name: sarob-ollama
+    container_name: aida-ollama
     image: ollama/ollama:latest
     restart: unless-stopped
     network_mode: host
@@ -21,8 +21,8 @@ services:
 
   # Python kod bajarish (Excel/Word/grafik), port 8888 (faqat lokal)
   jupyter:
-    container_name: sarob-jupyter
-    image: sarob-jupyter
+    container_name: aida-jupyter
+    image: aida-jupyter
     build: ../apps/jupyter
     restart: unless-stopped
     ports: ["127.0.0.1:8888:8888"]
@@ -31,48 +31,48 @@ services:
     environment:
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:?scripts/compose.sh orqali ishga tushiring}
     volumes:
-      - ${SAROB_VAR}/data/workspace:/workspace
-      - ${SAROB_VAR}/data/bazalar:/bazalar:ro
-      - ${SAROB_VAR}/data/owui/uploads:/yuklanganlar:ro
+      - ${AIDA_VAR}/data/workspace:/workspace
+      - ${AIDA_VAR}/data/bazalar:/bazalar:ro
+      - ${AIDA_VAR}/data/owui/uploads:/yuklanganlar:ro
 
   # Tayyor fayllarni yuklab olish serveri, port 8090
   files:
-    container_name: sarob-files
-    image: sarob-jupyter
+    container_name: aida-files
+    image: aida-jupyter
     restart: unless-stopped
     ports: ["8090:8090"]
     mem_limit: 512m
     entrypoint: ["python3"]
     command: ["-m", "http.server", "8090", "--directory", "/srv"]
     volumes:
-      - ${SAROB_VAR}/data/workspace/fayllar:/srv:ro
+      - ${AIDA_VAR}/data/workspace/fayllar:/srv:ro
 
   # SearXNG — o'z qidiruv tizimimiz, port 8095 (faqat lokal)
   search:
-    container_name: sarob-search
+    container_name: aida-search
     image: searxng/searxng:latest
     restart: unless-stopped
     ports: ["127.0.0.1:8095:8080"]
     mem_limit: 1g
     volumes:
-      - ${SAROB_VAR}/secrets/searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ${AIDA_VAR}/secrets/searxng/settings.yml:/etc/searxng/settings.yml:ro
 
   # Brauzer (Playwright/Chromium API), port 8097 (faqat lokal)
   browser:
-    container_name: sarob-browser
-    image: sarob-browser
+    container_name: aida-browser
+    image: aida-browser
     build: ../apps/browser
     restart: unless-stopped
     ports: ["127.0.0.1:8097:8097"]
     mem_limit: 4g
     shm_size: 1g
     volumes:
-      - ${SAROB_VAR}/data/workspace/fayllar:/workspace/fayllar
-      - ${SAROB_ROOT}/apps/browser/browser_server.py:/app/browser_server.py:ro
+      - ${AIDA_VAR}/data/workspace/fayllar:/workspace/fayllar
+      - ${AIDA_ROOT}/apps/browser/browser_server.py:/app/browser_server.py:ro
 
-  # Open Terminal — Sarob Pro'ning shaxsiy Linux kompyuteri, port 8099 (faqat lokal)
+  # Open Terminal — Aida Pro'ning shaxsiy Linux kompyuteri, port 8099 (faqat lokal)
   terminal:
-    container_name: sarob-terminal
+    container_name: aida-terminal
     image: ghcr.io/open-webui/open-terminal:latest
     restart: unless-stopped
     ports: ["127.0.0.1:8099:8000"]
@@ -81,10 +81,10 @@ services:
     environment:
       OPEN_TERMINAL_API_KEY: ${OPEN_TERMINAL_API_KEY:?scripts/compose.sh orqali ishga tushiring}
     volumes:
-      - ${SAROB_VAR}/data/terminal-home:/home/user
-      - ${SAROB_VAR}/data/workspace/fayllar:/home/user/fayllar
+      - ${AIDA_VAR}/data/terminal-home:/home/user
+      - ${AIDA_VAR}/data/workspace/fayllar:/home/user/fayllar
 
-  # Sarob interfeysi: Open WebUI, port 3000 (host tarmog'ida)
+  # Aida interfeysi: Open WebUI, port 3000 (host tarmog'ida)
   webui:
     container_name: open-webui
     image: ghcr.io/open-webui/open-webui:main
@@ -93,7 +93,7 @@ services:
     environment:
       PORT: "3000"
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?scripts/compose.sh orqali ishga tushiring}
-      WEBUI_NAME: Sarob
+      WEBUI_NAME: Aida
       DEFAULT_LOCALE: uz-UZ
       ENABLE_SIGNUP: "false"
       OLLAMA_BASE_URL: http://127.0.0.1:11435
@@ -125,53 +125,53 @@ services:
       ENABLE_MEMORIES: "true"
       CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS: "10"
     volumes:
-      - ${SAROB_VAR}/data/owui:/app/backend/data
-      - ${SAROB_VAR}/data/bazalar:/bazalar:ro
-      - ${SAROB_VAR}/secrets/pg:/run/sarob_pg:ro
-      - ${SAROB_VAR}/data/workspace/fayllar:/fayllar
-      # Sarob logosi: har bir fayl ikkala static papkaga ulanadi
-      - ${SAROB_VAR}/data/branding/apple-touch-icon.png:/app/build/static/apple-touch-icon.png:ro
-      - ${SAROB_VAR}/data/branding/apple-touch-icon.png:/app/backend/open_webui/static/apple-touch-icon.png:ro
-      - ${SAROB_VAR}/data/branding/favicon-96x96.png:/app/build/static/favicon-96x96.png:ro
-      - ${SAROB_VAR}/data/branding/favicon-96x96.png:/app/backend/open_webui/static/favicon-96x96.png:ro
-      - ${SAROB_VAR}/data/branding/favicon-dark.png:/app/build/static/favicon-dark.png:ro
-      - ${SAROB_VAR}/data/branding/favicon-dark.png:/app/backend/open_webui/static/favicon-dark.png:ro
-      - ${SAROB_VAR}/data/branding/favicon.ico:/app/build/static/favicon.ico:ro
-      - ${SAROB_VAR}/data/branding/favicon.ico:/app/backend/open_webui/static/favicon.ico:ro
-      - ${SAROB_VAR}/data/branding/favicon.png:/app/build/static/favicon.png:ro
-      - ${SAROB_VAR}/data/branding/favicon.png:/app/backend/open_webui/static/favicon.png:ro
-      - ${SAROB_VAR}/data/branding/favicon.svg:/app/build/static/favicon.svg:ro
-      - ${SAROB_VAR}/data/branding/favicon.svg:/app/backend/open_webui/static/favicon.svg:ro
-      - ${SAROB_VAR}/data/branding/logo.png:/app/build/static/logo.png:ro
-      - ${SAROB_VAR}/data/branding/logo.png:/app/backend/open_webui/static/logo.png:ro
-      - ${SAROB_VAR}/data/branding/splash-dark.png:/app/build/static/splash-dark.png:ro
-      - ${SAROB_VAR}/data/branding/splash-dark.png:/app/backend/open_webui/static/splash-dark.png:ro
-      - ${SAROB_VAR}/data/branding/splash.png:/app/build/static/splash.png:ro
-      - ${SAROB_VAR}/data/branding/splash.png:/app/backend/open_webui/static/splash.png:ro
-      - ${SAROB_VAR}/data/branding/web-app-manifest-192x192.png:/app/build/static/web-app-manifest-192x192.png:ro
-      - ${SAROB_VAR}/data/branding/web-app-manifest-192x192.png:/app/backend/open_webui/static/web-app-manifest-192x192.png:ro
-      - ${SAROB_VAR}/data/branding/web-app-manifest-512x512.png:/app/build/static/web-app-manifest-512x512.png:ro
-      - ${SAROB_VAR}/data/branding/web-app-manifest-512x512.png:/app/backend/open_webui/static/web-app-manifest-512x512.png:ro
-      - ${SAROB_VAR}/data/branding/favicon.png:/app/build/favicon.png:ro
+      - ${AIDA_VAR}/data/owui:/app/backend/data
+      - ${AIDA_VAR}/data/bazalar:/bazalar:ro
+      - ${AIDA_VAR}/secrets/pg:/run/aida_pg:ro
+      - ${AIDA_VAR}/data/workspace/fayllar:/fayllar
+      # Aida logosi: har bir fayl ikkala static papkaga ulanadi
+      - ${AIDA_VAR}/data/branding/apple-touch-icon.png:/app/build/static/apple-touch-icon.png:ro
+      - ${AIDA_VAR}/data/branding/apple-touch-icon.png:/app/backend/open_webui/static/apple-touch-icon.png:ro
+      - ${AIDA_VAR}/data/branding/favicon-96x96.png:/app/build/static/favicon-96x96.png:ro
+      - ${AIDA_VAR}/data/branding/favicon-96x96.png:/app/backend/open_webui/static/favicon-96x96.png:ro
+      - ${AIDA_VAR}/data/branding/favicon-dark.png:/app/build/static/favicon-dark.png:ro
+      - ${AIDA_VAR}/data/branding/favicon-dark.png:/app/backend/open_webui/static/favicon-dark.png:ro
+      - ${AIDA_VAR}/data/branding/favicon.ico:/app/build/static/favicon.ico:ro
+      - ${AIDA_VAR}/data/branding/favicon.ico:/app/backend/open_webui/static/favicon.ico:ro
+      - ${AIDA_VAR}/data/branding/favicon.png:/app/build/static/favicon.png:ro
+      - ${AIDA_VAR}/data/branding/favicon.png:/app/backend/open_webui/static/favicon.png:ro
+      - ${AIDA_VAR}/data/branding/favicon.svg:/app/build/static/favicon.svg:ro
+      - ${AIDA_VAR}/data/branding/favicon.svg:/app/backend/open_webui/static/favicon.svg:ro
+      - ${AIDA_VAR}/data/branding/logo.png:/app/build/static/logo.png:ro
+      - ${AIDA_VAR}/data/branding/logo.png:/app/backend/open_webui/static/logo.png:ro
+      - ${AIDA_VAR}/data/branding/splash-dark.png:/app/build/static/splash-dark.png:ro
+      - ${AIDA_VAR}/data/branding/splash-dark.png:/app/backend/open_webui/static/splash-dark.png:ro
+      - ${AIDA_VAR}/data/branding/splash.png:/app/build/static/splash.png:ro
+      - ${AIDA_VAR}/data/branding/splash.png:/app/backend/open_webui/static/splash.png:ro
+      - ${AIDA_VAR}/data/branding/web-app-manifest-192x192.png:/app/build/static/web-app-manifest-192x192.png:ro
+      - ${AIDA_VAR}/data/branding/web-app-manifest-192x192.png:/app/backend/open_webui/static/web-app-manifest-192x192.png:ro
+      - ${AIDA_VAR}/data/branding/web-app-manifest-512x512.png:/app/build/static/web-app-manifest-512x512.png:ro
+      - ${AIDA_VAR}/data/branding/web-app-manifest-512x512.png:/app/backend/open_webui/static/web-app-manifest-512x512.png:ro
+      - ${AIDA_VAR}/data/branding/favicon.png:/app/build/favicon.png:ro
 
   # Telegram bot (o'z agent tsikli). Asboblar va prompt Open WebUI'dagi bilan bir xil fayllardan olinadi.
   # Diqqat: bu fayllar bittalab ulanadi — ular o'zgargach botni qayta yarating (make restart-bot).
   bot:
-    container_name: sarob-bot
-    image: sarob-bot
+    container_name: aida-bot
+    image: aida-bot
     build: ../apps/bot
     restart: unless-stopped
     network_mode: host
     mem_limit: 2g
     volumes:
-      - ${SAROB_ROOT}/apps/webui/tools/internet.py:/tools/tool_internet.py:ro
-      - ${SAROB_ROOT}/apps/webui/tools/baza.py:/tools/tool_baza.py:ro
-      - ${SAROB_ROOT}/apps/webui/tools/rasm.py:/tools/tool_rasm.py:ro
-      - ${SAROB_ROOT}/apps/webui/filters/tezlik.py:/tools/filter_tezlik.py:ro
-      - ${SAROB_ROOT}/apps/webui/prompts/sarob.md:/tools/sarob_prompt.md:ro
-      - ${SAROB_VAR}/data/workspace/fayllar:/fayllar:ro
-      - ${SAROB_VAR}/data/bazalar:/bazalar:ro
-      - ${SAROB_VAR}/secrets/pg:/run/sarob_pg:ro
-      - ${SAROB_VAR}/secrets/telegram_token:/run/secrets/telegram_token:ro
-      - ${SAROB_VAR}/secrets/terminal_key:/run/secrets/terminal_key:ro
-      - ${SAROB_VAR}/data/bot:/data
+      - ${AIDA_ROOT}/apps/webui/tools/internet.py:/tools/tool_internet.py:ro
+      - ${AIDA_ROOT}/apps/webui/tools/baza.py:/tools/tool_baza.py:ro
+      - ${AIDA_ROOT}/apps/webui/tools/rasm.py:/tools/tool_rasm.py:ro
+      - ${AIDA_ROOT}/apps/webui/filters/tezlik.py:/tools/filter_tezlik.py:ro
+      - ${AIDA_ROOT}/apps/webui/prompts/aida.md:/tools/aida_prompt.md:ro
+      - ${AIDA_VAR}/data/workspace/fayllar:/fayllar:ro
+      - ${AIDA_VAR}/data/bazalar:/bazalar:ro
+      - ${AIDA_VAR}/secrets/pg:/run/aida_pg:ro
+      - ${AIDA_VAR}/secrets/telegram_token:/run/secrets/telegram_token:ro
+      - ${AIDA_VAR}/secrets/terminal_key:/run/secrets/terminal_key:ro
+      - ${AIDA_VAR}/data/bot:/data

@@ -8,7 +8,7 @@
 #
 # Nega alohida konteyner: vLLM bitta jarayonda bitta modelni beradi va
 # embedding modeli "pooling" rejimida ishlaydi — suhbat modeli bilan bir
-# joyda tura olmaydi. 8000-port (Sarob suhbati) tegilmaydi, bu 8002'da.
+# joyda tura olmaydi. 8000-port (Aida suhbati) tegilmaydi, bu 8002'da.
 #
 # Nega 127.0.0.1: port tashqariga chiqmaydi. Serverga teskari ssh tunnel
 # orqali uzatiladi (spark-tunnels.sh).
@@ -25,7 +25,7 @@ set -u
 
 MODEL="${1:-qwen}"
 PORT=8002
-NAME="sarob-embedding"
+NAME="aida-embedding"
 
 case "${MODEL}" in
   qwen)
@@ -85,7 +85,7 @@ docker run -d --name "${NAME}" \
   --device nvidia.com/gpu=all \
   --ipc host \
   --network host \
-  -v "${SAROB_MODELS:-$HOME/models}:/models:ro" \
+  -v "${AIDA_MODELS:-$HOME/models}:/models:ro" \
   -v "$HOME/.cache/vllm:/root/.cache/vllm" \
   vllm/vllm-openai:v0.31.0 \
   --model "${MODEL_PATH}" \

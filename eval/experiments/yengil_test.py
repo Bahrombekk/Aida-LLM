@@ -1,5 +1,5 @@
 """Yengil suhbat filtri sinovi: uzun suhbatda prompt hajmi va javob vaqti (filtrsiz va filtr bilan)."""
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Sarob yo'llari
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); from _paths import *  # Aida yo'llari
 import base64, copy, json, sys, time, types, urllib.request
 
 mod = types.ModuleType("f")

@@ -1,14 +1,14 @@
-"""Sarob asbobini Open WebUI bazasiga o'rnatadi.
+"""Aida asbobini Open WebUI bazasiga o'rnatadi.
 
 Ishlatish: install_tool.py <fayl.py> [tool_id] [nomi]
-Modellarga biriktirish make_sarob.py dagi toolIds orqali bo'ladi.
+Modellarga biriktirish make_aida.py dagi toolIds orqali bo'ladi.
 """
 import json, sqlite3, sys, time, types
 
 from open_webui.utils.tools import get_tool_specs
 
-TOOL_ID = sys.argv[2] if len(sys.argv) > 2 else "sarob_internet"
-NAME = sys.argv[3] if len(sys.argv) > 3 else "Internet (Sarob)"
+TOOL_ID = sys.argv[2] if len(sys.argv) > 2 else "aida_internet"
+NAME = sys.argv[3] if len(sys.argv) > 3 else "Internet (Aida)"
 content = open(sys.argv[1], encoding="utf-8").read()
 mod = types.ModuleType(TOOL_ID)
 exec(content, mod.__dict__)

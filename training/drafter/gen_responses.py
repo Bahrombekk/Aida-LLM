@@ -1,5 +1,5 @@
-"""Toza so'rovlarga Sarobning o'zi (Gemma, :8000) javob yozadi — taxminchi aynan shu modelning tokenlarini
-o'rganishi kerak. Ishlab chiqarishdagidek: Sarob tizim prompti, o'ylash chegarasi (32/512/1024), asboblar.
+"""Toza so'rovlarga Aidaning o'zi (Gemma, :8000) javob yozadi — taxminchi aynan shu modelning tokenlarini
+o'rganishi kerak. Ishlab chiqarishdagidek: Aida tizim prompti, o'ylash chegarasi (32/512/1024), asboblar.
 Aniq token ID'lari saqlanadi (return_token_ids), shuning uchun keyin qayta tokenlash xatosi bo'lmaydi.
 
 Ishlatish:  python3 gen_responses.py prompts.jsonl responses.jsonl [parallel=40]
@@ -12,9 +12,9 @@ from pathlib import Path
 SRC, DST = Path(sys.argv[1]), Path(sys.argv[2])
 PAR = int(sys.argv[3]) if len(sys.argv) > 3 else 40
 URL = "http://127.0.0.1:8000/v1/chat/completions"
-SAROB = Path(__file__).with_name("sarob_prompt.md").read_text(encoding="utf-8").strip()
-# Open WebUI ishlab chiqarishda Sarobga har doim shu asboblarni beradi (sarob_internet/baza/rasm)
-SAROB_TOOLS = json.loads(Path(__file__).with_name("sarob_tools.json").read_text(encoding="utf-8"))
+AIDA = Path(__file__).with_name("aida_prompt.md").read_text(encoding="utf-8").strip()
+# Open WebUI ishlab chiqarishda Aidaga har doim shu asboblarni beradi (aida_internet/baza/rasm)
+AIDA_TOOLS = json.loads(Path(__file__).with_name("aida_tools.json").read_text(encoding="utf-8"))
 
 done = set()
 if DST.exists():
@@ -34,9 +34,9 @@ stat = {"ok": 0, "err": 0, "tok": 0, "t0": time.time()}
 def one(r):
     rnd = random.Random(r["id"])
     msgs, tools = r["messages"], r.get("tools")
-    if msgs[0]["role"] != "system":                      # datasetda tizim xabari bo'lmasa — Sarobniki
-        msgs = [{"role": "system", "content": SAROB}] + msgs
-        tools = tools or SAROB_TOOLS
+    if msgs[0]["role"] != "system":                      # datasetda tizim xabari bo'lmasa — Aidaniki
+        msgs = [{"role": "system", "content": AIDA}] + msgs
+        tools = tools or AIDA_TOOLS
     budget = rnd.choice([32, 512, 512, 1024])             # filtrdagi kabi tasodifiy o'ylash chegarasi
     body = {"model": "gemma-4-26b", "messages": msgs, "max_tokens": budget + 1536,
             "temperature": 0.7, "top_p": 0.95, "thinking_token_budget": budget,

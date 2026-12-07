@@ -8,7 +8,7 @@ from pathlib import Path
 
 BUDGET = int(sys.argv[1]) if len(sys.argv) > 1 else 128
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 6
-SYS = (Path.home() / "sarob" / "sarob_prompt.md").read_text(encoding="utf-8")
+SYS = (Path.home() / "aida" / "aida_prompt.md").read_text(encoding="utf-8")
 QS = [
     "Tenglamani yeching: x + x/(1+2) + x/(1+2+3) + ... + x/(1+2+3+...+7) = 7",
     "Bir hovuzni birinchi quvur 6 soatda, ikkinchisi 4 soatda to'ldiradi, uchinchisi esa 12 soatda bo'shatadi. "

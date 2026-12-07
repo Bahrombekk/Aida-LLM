@@ -1,10 +1,11 @@
--- Sarob uchun FAQAT O'QISH huquqli foydalanuvchi (nigoh bazasi)
+-- Aida uchun FAQAT O'QISH huquqli foydalanuvchi (nigoh bazasi)
+-- Rol nomi (sarob_ro) loyihaning eski nomidan qolgan: bazada shu nom bilan yaratilgan, ulanish satrlari shuni ishlatadi.
 \set ON_ERROR_STOP on
 DO $$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sarob_ro') THEN
-    CREATE ROLE sarob_ro LOGIN PASSWORD '<SAROB_RO_PAROLI>';
+    CREATE ROLE sarob_ro LOGIN PASSWORD '<AIDA_RO_PAROLI>';
   ELSE
-    ALTER ROLE sarob_ro LOGIN PASSWORD '<SAROB_RO_PAROLI>';
+    ALTER ROLE sarob_ro LOGIN PASSWORD '<AIDA_RO_PAROLI>';
   END IF;
 END $$;
 ALTER ROLE sarob_ro SET default_transaction_read_only = on;   -- yozish taqiqlanadi

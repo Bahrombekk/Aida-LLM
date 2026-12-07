@@ -1,4 +1,4 @@
-# Sarob sinovi (2026-10-13 20:32, thinking=True)
+# Aida sinovi (2026-10-13 20:32, thinking=True)
 
 ## 1. [yangilik] Yandex data markazlariga nima bo'lgan? Qisqa ayt.
 *Mezon: internetdan qidirishi, dron hujumlari haqida manba bilan aytishi*  
@@ -25,7 +25,7 @@ Asosiy voqealar:
 - `TOOL_T 0.1s valyuta_kursi({"valyuta": "USD"}) -> '{"manba": "O\'zbekiston Respublikasi Markaziy banki (cbu.uz)", "kurslar": [{"valyuta": "USD", "nomi": "AQSH dollari", "nominal": "1", "kurs_som": "11899.09", "ozgarish": "1.19", "sana": "13.10.2026"}]}'`
 - `LLM_T 2.2s prompt=4320 out=76 think=0`
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Markaziy bank ma'lumotlariga ko'ra, bugun (2026-yil 13-oktabr) 1 AQSH dollari **11 899,09 so'm**ni tashkil etadi.
 
@@ -98,7 +98,7 @@ Kun.uz bosh sahifasidagi 3 ta asosiy yangilik sarlavhasi:
 - `TOOL_T 0.4s execute_code({"code": "import pandas as pd\n\n# 1990 dan 2030 gacha yillar ro'yxatini yaratish\nyears = list(range(1990, 2031))\n\n# Kabisa yili ekanligini tekshir) -> '{"status": "ok", "output": "/workspace/fayllar/yillar_va_kabisa.xlsx\\n"}'`
 - `LLM_T 2.4s prompt=4521 out=112 think=0`
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 1990-yildan 2030-yilgacha bo'lgan yillar va ularning kabisa yili ekanligi haqidagi ma'lumotlar Excel faylga tayyorlandi.
 
@@ -114,13 +114,13 @@ Men Sarobman, sizning shaxsiy yordamchingizman.
 - `TOOL_T 0.3s execute_code({"code": "from docx import Document\nfrom docx.enum.text import WD_ALIGN_PARAGRAPH\n\ndef create_application():\n    doc = Document()\n\n    # Header ) -> '{"status": "ok", "output": "/workspace/fayllar/ishga_qabul_ariza_namunasi.docx\\n"}'`
 - `LLM_T 11.0s prompt=4811 out=459 think=327`
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Ishga qabul qilish to'g'risida ariza namunasini Word (.docx) fayl ko'rinishida tayyorladim. Unda ism-sharif va boshqa shaxsiy ma'lumotlar uchun bo'sh joylar qoldirilgan.
 
 [ishga_qabul_ariza_namunasi.docx](http://192.168.136.153:8090/ishga_qabul_ariza_namunasi.docx)
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Ishga qabul qilish to'g'risida ariza namunasini Word (.docx) fayl ko'rinishida tayyorladim. Unda ism-sharif, lavozim va sana kabi joylar bo'sh qoldirilgan.
 
@@ -152,7 +152,7 @@ Sizning kredit hisob-kitoblaringiz quyidagicha:
 - `TOOL_T 1.1s execute_code({"code": "import matplotlib.pyplot as plt\nimport pandas as pd\nimport os\n\n# Ma'lumotlar\noylar = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May']\nsavd) -> '{"status": "ok", "output": "O\'sish sur\'atlari:\\n       Oy  O\'sish (%)\\n0  Yanvar         NaN\\n1  Fevral  -20.833333\\n2    Mart   47.368421\\n3   Aprel   14.285714\\n4     May   -6.250000\\nFayl manzili: '`
 - `LLM_T 5.7s prompt=5154 out=331 think=0`
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Siz bergan ma'lumotlar asosida savdo dinamikasi va o'sish sur'atlarini hisoblab chiqdim.
 
@@ -168,7 +168,7 @@ Siz bergan ma'lumotlar asosida savdo dinamikasi va o'sish sur'atlarini hisoblab 
 
 Batafsil grafikni yuklab olish uchun: [savdo_grafigi.png](http://192.168.136.153:8090/savdo_grafigi.png)
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Siz bergan ma'lumotlar asosida savdo dinamikasi va o'sish sur'atlarini hisoblab chiqdim.
 
@@ -285,7 +285,7 @@ Amir Temur 1336-yil 9-aprel kuni Shahrisabz (Kesh shahri yaqinidagi Xo‘ja Ilg�
 - `TOOL_T 1.4s internetdan_qidirish({"query": "Zarafshon Logistik Servis MChJ direktori va telefon raqami"}) -> '[{"title": "ZARAFSHON GROUP MChJ - Samarqand, O\'zbekiston: kontaktlar, manzil ...", "url": "https://www.yellowpages.uz/uz/korxona/zarafshon-group-mchj", "snippet": "ZARAFSHON GROUP MChJ - ZARAFSHON GR'`
 - `LLM_T 13.9s prompt=5259 out=498 think=311`
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Siz so'ragan **"Zarafshon Logistik Servis" MChJ** nomi bilan aniq mos keladigan tashkilot Toshkent shahrida topilmadi. Internet qidiruv natijalarida o'xshash nomli, ammo boshqa joylarda (masalan, Navoiy viloyatida "Zarafshon Logistik Vnesh Trans Servis" MChJ) ro'yxatdan o'tgan kompaniyalar ko'rinmoqda.
 
@@ -311,7 +311,7 @@ Bugun 2026-yil 13-oktyabr, 2027-yil 1-yanvargacha 80 kun qoldi.
 
 - `LLM_T 56.0s prompt=4203 out=1787 think=512`
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Python'da barcha `.xlsx` fayllarni birlashtirish uchun eng qulay va samarali usul — `pandas` kutubxonasidan foydalanishdir. Quyida tayyor skript va uni ishga tushirish bo'yicha ko'rsatma beraman.
 
@@ -518,7 +518,7 @@ Toshkent va Samarqand o'rtasidagi ma'lumotlar quyidagicha:
 - `TOOL_T 0.2s execute_code({"code": "from docx import Document\nfrom datetime import datetime\n\ndef create_apology_letter():\n    doc = Document()\n    \n    text = \"\"\"[Hamk) -> '{"status": "ok", "output": "/workspace/fayllar/uzr_xati_to_lov.docx\\n"}'`
 - `LLM_T 1.0s prompt=5133 out=50 think=0`
 
-Men Sarobman, sizning shaxsiy yordamchingizman.
+Men Aidaman, sizning shaxsiy yordamchingizman.
 
 Mana hamkor kompaniya uchun rasmiy uzr xati:
 
@@ -866,7 +866,7 @@ Infratuzilma rivojlanayotgan bo‘lsa-da, hududlar bo‘yicha katta farq mavjud:
 
     *   `execute_code` to generate the file.
 
-    *   "Men Sarobman, sizning shaxsiy yordamchingizman." (Wait, the prompt says "O'zingni tanishtirganda shunday de: 'Men Sarobman, sizning shaxsiy yordamchingizman.'". Since this is a follow-up, I don't need to introduce myself every time unless it's the first interaction. But I'll stick to the task).
+    *   "Men Aidaman, sizning shaxsiy yordamchingizman." (Wait, the prompt says "O'zingni tanishtirganda shunday de: 'Men Aidaman, sizning shaxsiy yordamchingizman.'". Since this is a follow-up, I don't need to introduce myself every time unless it's the first interaction. But I'll stick to the task).
     *   Language: Uzbek.
     *   Output: Excel file link.
 

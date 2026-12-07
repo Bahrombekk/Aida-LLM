@@ -1,6 +1,6 @@
 FROM local/vllm-cu130-nightly-pandas:latest
 RUN pip install --no-cache-dir jupyter_server ipykernel openpyxl python-docx xlsxwriter matplotlib reportlab pypdf tabulate
-RUN useradd -m -u 1000 sarob || true
+RUN useradd -m -u 1000 aida || true
 WORKDIR /workspace
 ENTRYPOINT []
 USER 1000

@@ -1,4 +1,4 @@
-"""Open WebUI bazasida Sarob modellarini yaratadi (yoki yangilaydi): Sarob, Sarob Tez, Sarob Pro."""
+"""Open WebUI bazasida Aida modellarini yaratadi (yoki yangilaydi): Aida, Aida Tez, Aida Pro."""
 import base64, json, os, sqlite3, sys, time
 
 DB = "/app/backend/data/webui.db"
@@ -8,7 +8,7 @@ now = int(time.time())
 c = sqlite3.connect(DB)
 uid = c.execute("select id from user where role='admin' limit 1").fetchone()[0]
 
-# Model avatari: Sarob logosi (data URI, har qanday sahifada ko'rinadi)
+# Model avatari: Aida logosi (data URI, har qanday sahifada ko'rinadi)
 logo_path = "/app/build/static/favicon-96x96.png"
 avatar = ("data:image/png;base64," + base64.b64encode(open(logo_path, "rb").read()).decode()
           if os.path.exists(logo_path) else "/static/favicon.png")
@@ -33,10 +33,10 @@ meta = {
         {"content": "Bugungi dollar kursi qancha?"},
         {"content": "Menga rasmiy xat namunasini Word formatida tayyorla"},
     ],
-    "tags": [{"name": "sarob"}],
-    "toolIds": ["sarob_internet", "sarob_baza", "sarob_rasm"],
+    "tags": [{"name": "aida"}],
+    "toolIds": ["aida_internet", "aida_baza", "aida_rasm"],
     "builtinTools": dict(BUILTIN_OFF),
-    "filterIds": ["sarob_tezlik", "sarob_yengil"],
+    "filterIds": ["aida_tezlik", "aida_yengil"],
     "defaultFeatureIds": ["code_interpreter", "memory"],
 }
 params = {
@@ -60,20 +60,20 @@ def upsert(model_id, name, description, extra_params, base="gemma-4-26b", **meta
 
 
 # Asosiy: o'ylab javob beradi (aniqroq)
-upsert("sarob", "Sarob", "O'ylab, tekshirib javob beradi: hujjatlar, Excel/Word, rasmlar, internet, xotira",
+upsert("aida", "Aida", "O'ylab, tekshirib javob beradi: hujjatlar, Excel/Word, rasmlar, internet, xotira",
        {"custom_params": {"chat_template_kwargs": {"enable_thinking": True}}})
 
 # Tez: asboblarsiz, o'ylamasdan — suhbat, tarjima, matn tahriri
 TEZ_PROMPT = (
-    "Sening isming Sarob. Sen egangning shaxsiy yordamchisisan va uning DGX Spark serverida lokal ishlaysan. "
+    "Sening isming Aida. Sen egangning shaxsiy yordamchisisan va uning DGX Spark serverida lokal ishlaysan. "
     "Bugun: {{CURRENT_DATE}}. Doim o'zbek tilida (lotin yozuvida), qisqa va aniq javob ber. "
     "Javobdan oldin savolni diqqat bilan o'qi: foydalanuvchining ASL MAQSADI nima va unga erishish uchun nima shart "
     "(kim yoki nima qayerda bo'lishi kerak)? Ko'zga tashlanadigan tafsilotlarga (masofa, son) emas, maqsadga qarab "
     "mantiqiy javob ber. Ichki fikrlashni qisqa qil. "
     "Bilmagan narsangni o'ylab topma: yangi ma'lumot (kurs, yangilik, narx) kerak bo'lsa, "
-    "foydalanuvchiga \"Sarob\" modelini tanlashni tavsiya qil, chunki u internetdan qidira oladi."
+    "foydalanuvchiga \"Aida\" modelini tanlashni tavsiya qil, chunki u internetdan qidira oladi."
 )
-upsert("sarob-tez", "Sarob Tez", "Tez javob: suhbat, tarjima, matn tahriri, mantiqiy savollar (internet va fayllarsiz)",
+upsert("aida-tez", "Aida Tez", "Tez javob: suhbat, tarjima, matn tahriri, mantiqiy savollar (internet va fayllarsiz)",
        {"system": TEZ_PROMPT,
         "custom_params": {"chat_template_kwargs": {"enable_thinking": True}}},
        toolIds=[], defaultFeatureIds=[],
@@ -81,12 +81,12 @@ upsert("sarob-tez", "Sarob Tez", "Tez javob: suhbat, tarjima, matn tahriri, mant
        capabilities=dict(meta["capabilities"], code_interpreter=False))
 
 # Pro: Qwen3.8 (eng aqlli) + shaxsiy Linux kompyuter (terminal)
-upsert("sarob-pro", "Sarob Pro", "Eng aqlli agent (Qwen3.8): murakkab tadqiqot, kod, o'z kompyuterida ishlaydi. Sekinroq.",
+upsert("aida-pro", "Aida Pro", "Eng aqlli agent (Qwen3.8): murakkab tadqiqot, kod, o'z kompyuterida ishlaydi. Sekinroq.",
        {"temperature": 0.4}, base="qwen3.8-27b",
-       terminalId="sarob-terminal", capabilities=dict(meta["capabilities"], terminal=True))
+       terminalId="aida-terminal", capabilities=dict(meta["capabilities"], terminal=True))
 
 c.execute("insert into config (key, value, updated_at) values ('ui.default_models', ?, ?) "
           "on conflict(key) do update set value=excluded.value, updated_at=excluded.updated_at",
-          (json.dumps("sarob"), now))
+          (json.dumps("aida"), now))
 c.commit()
-print("Sarob, Sarob Tez, Sarob Pro tayyor")
+print("Aida, Aida Tez, Aida Pro tayyor")

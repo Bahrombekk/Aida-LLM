@@ -1,4 +1,4 @@
-"""kamera-xarita bazasidan Sarob uchun maxfiy ma'lumotlarsiz nusxa yaratadi (asl fayl o'zgarmaydi)."""
+"""kamera-xarita bazasidan Aida uchun maxfiy ma'lumotlarsiz nusxa yaratadi (asl fayl o'zgarmaydi)."""
 import sqlite3, sys
 
 SRC, DST = sys.argv[1], sys.argv[2]

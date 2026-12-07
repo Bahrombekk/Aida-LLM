@@ -1,4 +1,4 @@
-"""Sarob brauzeri: haqiqiy Chromium (Playwright) orqali sahifalarni ochish va boshqarish.
+"""Aida brauzeri: haqiqiy Chromium (Playwright) orqali sahifalarni ochish va boshqarish.
 
 API (faqat 127.0.0.1): POST /amal  {"sessiya": "...", "amal": "...", ...}
 Amallar: ochish(url), bosish(matn | x,y), yozish(matn, joy), tugma(tugma), aylantirish(yonalish), korish(), yopish()

@@ -235,7 +235,7 @@ def main() -> None:
         cfg["text_config"]["tie_word_embeddings"] = False
     qc = cfg.get("quantization_config") or {}
     if mode == "fp8":
-        # Sarob: bo'sh guruh nomini tanlaymiz — unsloth checkpoint'ida group_1 MoE ekspertlari (NVFP4),
+        # Aida: bo'sh guruh nomini tanlaymiz — unsloth checkpoint'ida group_1 MoE ekspertlari (NVFP4),
         # uni ustidan yozish ekspertlar sxemasini o'chiradi (w2_input_global_scale xatosi).
         groups = qc["config_groups"]
         n = 0

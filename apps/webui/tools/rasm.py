@@ -1,5 +1,5 @@
 """
-title: Rasmlardan Excel (Sarob)
+title: Rasmlardan Excel (Aida)
 description: Skrinshot/rasmlardagi jadvallarni o'qib, bitta Excel faylga yig'adi (har bir rasm alohida, yuqori aniqlikda).
 version: 1.0
 """
@@ -67,7 +67,7 @@ def _images_from_messages(messages):
             if url.startswith("data:image"):
                 head, b64 = url.split(",", 1)
                 ext = ".png" if "png" in head else ".jpg"
-                tmp = tempfile.NamedTemporaryFile(delete=False, suffix=ext, prefix="sarob_rasm_")
+                tmp = tempfile.NamedTemporaryFile(delete=False, suffix=ext, prefix="aida_rasm_")
                 tmp.write(base64.b64decode(b64)); tmp.close()
                 out.append((f"rasm_{i + 1}{ext}", tmp.name))
             else:
@@ -112,7 +112,7 @@ def _prepare(name_path):
         f = min(2.0, math.sqrt(PIXEL_BUDGET / (pw * ph)))
         if f > 1.05:
             p = p.resize((int(pw * f), int(ph * f)), Image.LANCZOS)
-        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".png", prefix="sarob_tayyor_")
+        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".png", prefix="aida_tayyor_")
         p.save(tmp.name)
         out.append((name if len(parts) == 1 else f"{name} ({i + 1}/{len(parts)})", tmp.name))
     return out
@@ -143,7 +143,7 @@ def _read_table_vlm(name_path, shart="", ustunlar=None):
         return name, [], [], str(e)[:150]
 
 
-OCR_URL = "http://127.0.0.1:8002/v1/chat/completions"   # PaddleOCR-VL-1.6 (serving/sarob_vllm_ocr.sh)
+OCR_URL = "http://127.0.0.1:8002/v1/chat/completions"   # PaddleOCR-VL-1.6 (serving/aida_vllm_ocr.sh)
 
 
 def _read_table_ocr(name_path, shart="", ustunlar=None):

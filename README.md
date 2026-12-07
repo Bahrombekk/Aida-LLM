@@ -1,13 +1,13 @@
-# 🌅 Sarob-LLM
+# 🌅 Aida-LLM
 
-**Sarob** — NVIDIA DGX Spark'da to'liq lokal ishlaydigan shaxsiy o'zbekcha AI agent.
+**Aida** — NVIDIA DGX Spark'da to'liq lokal ishlaydigan shaxsiy o'zbekcha AI agent.
 Internetdan qidiradi, Excel/Word/grafik yaratadi, rasmdagi jadvallarni o'qiydi, biznes bazalaridan
 (faqat o'qish) hisobot tayyorlaydi, Telegram orqali ham ishlaydi. Hech qanday ma'lumot tashqi bulutga chiqmaydi.
 
 ## Arxitektura
 
 ```
- Foydalanuvchi ──► Open WebUI (:3000)  ──┐            Telegram ──► sarob-bot
+ Foydalanuvchi ──► Open WebUI (:3000)  ──┐            Telegram ──► aida-bot
                     │ filtrlar:           │                          │ (o'z agent tsikli)
                     │  • tezlik (o'ylash  │                          │
                     │    chegarasi, halqa │                          │
@@ -15,9 +15,9 @@ Internetdan qidiradi, Excel/Word/grafik yaratadi, rasmdagi jadvallarni o'qiydi, 
                     │  • yengil suhbat ⚡ │                          │
                     ▼                     ▼                          ▼
    ┌─────────── Modellar (vLLM 0.31) ───────────┐      ┌──── Asboblar ────────────────────┐
-   │ Sarob / Sarob Tez : Gemma 4 26B-A4B NVFP4  │      │ internet: SearXNG (:8095)        │
+   │ Aida / Aida Tez : Gemma 4 26B-A4B NVFP4  │      │ internet: SearXNG (:8095)        │
    │   (unsloth) + MTP k=2, :8000, ~45-69 tok/s    │      │ sahifa/brauzer: Playwright (:8097)│
-   │ Sarob Pro : Qwen3.8 27B NVFP4 + MTP, :8001 │      │ chuqur tadqiqot, valyuta (CBU)   │
+   │ Aida Pro : Qwen3.8 27B NVFP4 + MTP, :8001 │      │ chuqur tadqiqot, valyuta (CBU)   │
    │ Embedding : bge-m3 (Ollama, :11435)        │      │ bazalar: SQLite/PostgreSQL (o'qish)│
    └────────────────────────────────────────────┘      │ rasmlardan Excel                 │
                                                         │ kod: Jupyter (:8888)             │
@@ -29,17 +29,17 @@ Internetdan qidiradi, Excel/Word/grafik yaratadi, rasmdagi jadvallarni o'qiydi, 
 ## Tuzilma
 
 ```
-Sarob-LLM/
-├── apps/                    Sarobning o'z kodi
-│   ├── bot/                 Telegram bot (sarob_bot.py, Dockerfile)
+Aida-LLM/
+├── apps/                    Aidaning o'z kodi
+│   ├── bot/                 Telegram bot (aida_bot.py, Dockerfile)
 │   ├── browser/             brauzer xizmati (Playwright API)
 │   ├── jupyter/             kod bajarish muhiti (Dockerfile)
 │   ├── monitoring/          harorat kuzatuvi
 │   └── webui/               Open WebUI ichiga o'rnatiladigan qismlar
 │       ├── tools/           internet.py, baza.py, rasm.py
 │       ├── filters/         tezlik.py (o'ylash chegarasi 32/512/1024), yengil.py ("Yengil suhbat")
-│       ├── prompts/         sarob.md — tizim prompti
-│       ├── install/         install_tool.py, install_filter.py, make_sarob.py
+│       ├── prompts/         aida.md — tizim prompti
+│       ├── install/         install_tool.py, install_filter.py, make_aida.py
 │       └── branding/        logotip generatori
 ├── deploy/                  ishga tushirish
 │   ├── compose.yaml         yordamchi xizmatlar, Open WebUI va bot — bitta faylda
@@ -47,15 +47,15 @@ Sarob-LLM/
 │   │                        qwen36.sh (sinov), restart-all.sh (navbat bilan qayta ishga tushirish)
 │   ├── install-webui.sh     asbob/filtr/modellarni Open WebUI'ga o'rnatish
 │   ├── searxng/             qidiruv tizimi sozlamasi (namuna)
-│   └── systemd/             sarob-harorat.service
+│   └── systemd/             aida-harorat.service
 ├── scripts/
-│   ├── env.sh               yo'llar: SAROB_ROOT, SAROB_VAR, SAROB_MODELS
+│   ├── env.sh               yo'llar: AIDA_ROOT, AIDA_VAR, AIDA_MODELS
 │   ├── compose.sh           docker compose + yo'llar + maxfiy kalitlar
 │   ├── deploy.sh            kompyuterdan Spark'ga yetkazish
 │   ├── set-telegram-token.sh
-│   └── db/                  sanitize_db.py, sarob_ro.sql
+│   └── db/                  sanitize_db.py, aida_ro.sql
 ├── eval/
-│   ├── suite/               sarob_eval.py (31 savol), compare.py
+│   ├── suite/               aida_eval.py (31 savol), compare.py
 │   ├── bench/               tezlik, kesh, MTP o'lchovlari
 │   ├── experiments/         bir martalik A/B tajribalar
 │   └── results/             saqlangan natijalar
@@ -73,7 +73,7 @@ Sarob-LLM/
 ```
 
 Qoida: **kod faqat repozitoriyda, `var/` da faqat ma'lumot.** Konteynerlar kod fayllarini to'g'ridan-to'g'ri
-repozitoriydan ulaydi. `~/sarob` va `~/models` — `var/` va `var/models/` ga qulaylik uchun havolalar.
+repozitoriydan ulaydi. `~/aida` va `~/models` — `var/` va `var/models/` ga qulaylik uchun havolalar.
 
 ## Ishlatish (Spark'da, repozitoriy ildizidan)
 
@@ -133,7 +133,7 @@ ko'rib turadi, shuning uchun `make restart-bot` (yoki `scripts/compose.sh up -d 
 **Topilgan asosiy muammo:** MTP taxminchisi o'zbekchada atigi 10% to'g'ri taxmin qilardi (inglizcha 43%),
 o'zbekcha matn 2× ko'p tokenga bo'linadi → o'zbekcha javob inglizchadan ancha sekin edi.
 
-**Yechim (`training/drafter/`):** taxminchi (Gemma 4 assistant, 4 qatlam) 16 400 ta Sarob javobida (80% o'zbekcha)
+**Yechim (`training/drafter/`):** taxminchi (Gemma 4 assistant, 4 qatlam) 16 400 ta Aida javobida (80% o'zbekcha)
 Gemma taqsimotiga KL-distillatsiya bilan o'qitildi (~15 soat Spark'da). Natija:
 
 | | Oldin | Keyin |

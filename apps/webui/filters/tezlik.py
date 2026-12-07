@@ -1,5 +1,5 @@
 """
-title: Sarob tezlik filtri
+title: Aida tezlik filtri
 description: Har bir model chaqiruvidan oldin savol turiga qarab o'ylash chegarasini tanlaydi (oddiy suhbat — kam, mantiq — ko'p).
 version: 1.0
 """
@@ -15,7 +15,7 @@ DEFAULT_BUDGET = 512
 # Bitta so'rovdagi rasmlar chegarasi (Gemma va Pro serverlarida --limit-mm-per-prompt image=32)
 MAX_IMAGES = 32
 
-# Sarobning o'zi haqidagi savollar (kimsan, nima qila olasan, qanday yordam bera olasan) — o'ylash kerak emas
+# Aidaning o'zi haqidagi savollar (kimsan, nima qila olasan, qanday yordam bera olasan) — o'ylash kerak emas
 META = re.compile(r"(\bkimsan\b|sen kim|isming|o'zingni tanishtir|nima(lar)? qila olasan|nima(lar)?ni bilasan|"
                   r"qanday yordam|yordam bera olasan|nimaga qodirsan|imkoniyatlaring|nima ish qila|"
                   r"кто ты|что ты умеешь|who are you|what can you do)", re.I)
@@ -85,7 +85,7 @@ class Filter:
         # Kod bajarish (execute_code) har doim yoqiq bo'lsin: chatdagi "Code Interpreter" tugmasi o'chiq qolsa,
         # Open WebUI asbobni bermaydi, prompt esa undan foydalanishni buyuradi -> "Tool not found" va halqa.
         # Asbob ro'yxati metadata["features"] dan tuziladi, shuning uchun ikkalasini ham yoqamiz.
-        # (Sarob Tez'da model imkoniyati o'chiq — u yerda baribir berilmaydi.)
+        # (Aida Tez'da model imkoniyati o'chiq — u yerda baribir berilmaydi.)
         try:
             for d in (body, __metadata__):
                 if isinstance(d, dict):
